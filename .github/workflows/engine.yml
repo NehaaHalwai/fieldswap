@@ -21,6 +21,8 @@ jobs:
         run: google-chrome --version
       - name: Type check, browser regressions and loopback scan
         run: npm test
+      - name: Structural identity and nested numeric displays
+        run: npm run test:identity
       - name: Nested template, secondary GET fixtures and default-deny routing
         run: npm run test:fixtures
       - name: Known-case regressions (not a blind run)

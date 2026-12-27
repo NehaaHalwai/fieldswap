@@ -10,7 +10,8 @@
     "test:dense": "node experiments/dense.ts",
     "test:fixtures": "node --test experiments/fixtures.test.ts",
     "test:known": "node experiments/blind.ts",
-    "test:all": "npm test && npm run test:fixtures && npm run rerun:warehouse && npm run test:known && npm run test:dense"
+    "test:all": "npm test && npm run test:identity && npm run test:fixtures && npm run rerun:warehouse && npm run test:known && npm run test:dense",
+    "test:identity": "node experiments/identity.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
