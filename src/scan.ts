@@ -10,28 +10,62 @@ export function discover(): Target[] {
   const visible = (el: Element) => el.checkVisibility({
     opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true
   }) && Array.from(el.getClientRects()).some(rect => rect.width > 0 && rect.height > 0)
+  const directText = (el: Element) => Array.from(el.childNodes)
+    .filter(n => n.nodeType === Node.TEXT_NODE).map(n => n.textContent).join(' ').trim()
+  const clean = (s:string) => s.replace(/\s+/g,' ').trim()
+  const labels = new Map<Element,string>()
+  function describe(node: Element): string {
+    if (labels.has(node)) return labels.get(node)!
+    // Exclude amounts from identity. Use local text and non-numeric captions,
+    // never the order in which the test happens to change the values.
+    const parts = [node.getAttribute('aria-label') ?? '', directText(node).replace(/[\d.,]+/g,' ')]
+    for (const child of node.children) {
+      if (!(child instanceof HTMLElement) || !visible(child)) continue
+      const text = clean(child.innerText)
+      if (text && !/\d/.test(text)) parts.push(text)
+    }
+    const label = clean(parts.join(' '))
+    labels.set(node,label)
+    return label
+  }
+  function nearby(node:Element) {
+    const prev = node.previousElementSibling
+    if (prev instanceof HTMLElement && visible(prev) && !/\d/.test(prev.innerText)) return clean(prev.innerText)
+    return ''
+  }
   for (const el of [document.body, ...document.body.querySelectorAll<HTMLElement>('*')]) {
     if (!(el instanceof HTMLElement) || el.matches('script,style,noscript,template') || !visible(el)) continue
-    const direct = Array.from(el.childNodes).filter(n => n.nodeType === Node.TEXT_NODE)
-      .map(n => n.textContent).join(' ').trim()
+    const direct = directText(el)
     if (!/\d/.test(direct)) continue
     const path: string[] = []
+    const identity: string[] = []
     let node: Element | null = el
     let ambiguous = false
     while (node && node !== document.body) {
+      identity.push(node.localName, describe(node), nearby(node))
       if (node.id) { path.unshift('#' + CSS.escape(node.id)); break }
       const parent: Element = node.parentElement!
       const siblings: Element[] = Array.from(parent.children).filter(s => s.tagName === node!.tagName)
       // A position among repeated, unkeyed numeric rows is not a durable identity.
       const peers = siblings.filter(s => !s.id && visible(s) && /\d/.test((s as HTMLElement).innerText))
-      if (peers.length > 1) ambiguous = true
+      if (peers.length > 1) {
+        const names = peers.map(describe)
+        if (names.some(s => !/\p{L}/u.test(s)) || new Set(names).size !== peers.length) ambiguous = true
+      }
       path.unshift(node.localName + ':nth-of-type(' + (siblings.indexOf(node) + 1) + ')')
       node = parent
     }
     const key = node === document.body ? ['body', ...path].join(' > ') : path.join(' > ')
-    const label = el.getAttribute('aria-label') || ''
-    const context = el.tagName + ':' + label + ':' + direct.replace(/[\d,.]+/g, '#')
-    if (Array.from(el.children).some(child => visible(child) && /\d/.test((child as HTMLElement).innerText))) {
+    const context = JSON.stringify([identity,direct.replace(/[\d,.]+/g,'#')])
+    // Direct text and a delimited child are separate displays. Adjacent pieces
+    // without a separator could be one formatted number, so stay conservative.
+    const denominator = /^\/\s*(?=[₹$€£\d-])/
+    const children = Array.from(el.children).filter(c => c instanceof HTMLElement &&
+      visible(c) && /\d/.test(c.innerText))
+    if (children.length && !(children.length === 1 && denominator.test(directText(children[0])))) {
+      ambiguous = true
+    }
+    if (el.parentElement && /\d/.test(directText(el.parentElement)) && !denominator.test(direct)) {
       ambiguous = true
     }
     found.push({ key, text: direct, context, ambiguous: ambiguous || document.querySelectorAll(key).length !== 1 })
@@ -40,7 +74,7 @@ export function discover(): Target[] {
 }
 
 function amount(text: string) {
-  const numeric = text.replace(/^[a-zA-Z ]+:?\s*(?=[₹$€£\d-])/, '').replace(/^[$€£]\s*/, '')
+  const numeric = text.replace(/^\/\s*/, '').replace(/^[a-zA-Z ]+:?\s*(?=[₹$€£\d-])/, '').replace(/^[$€£]\s*/, '')
   return readAmount(numeric)
 }
 

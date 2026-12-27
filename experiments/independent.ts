@@ -7,15 +7,19 @@ import { launch } from './browser.ts'
 import { scanLocal } from '../src/local.ts'
 
 const mode = process.argv[2] ?? 'pristine'
-if (!['pristine','manual','sealed'].includes(mode)) throw Error('Expected pristine, manual or sealed')
+const postFix = mode==='post-fix' || mode==='post-fix-challenge'
+const clean = mode==='pristine' || mode==='post-fix'
+if (!postFix && !['pristine','manual','sealed'].includes(mode)) throw Error('Invalid run mode')
+if (postFix) console.log('Post-fix rerun only:', mode)
 const frozen = 'ebca8435e23ee12343b8aacd8f6d8191a8ee7b0c'
 const revision = '8a3dea3a59d66ea6b370985c9ac5ab779f830504'
 const git = (...args:string[])=>execFileSync('git',args,{encoding:'utf8'}).trim()
-const folder = mode==='pristine' ? '.fieldswap/upstream' : '.fieldswap/challenge'
+const folder = clean ? '.fieldswap/upstream' : '.fieldswap/challenge'
 for (const file of ['src/detect.ts','src/scan.ts','src/observe.ts','src/local.ts','src/template.ts']) {
+  if (postFix && file==='src/scan.ts') continue
   if (git('hash-object',file)!==git('rev-parse',frozen+':'+file)) throw Error('Baseline mismatch: '+file)
 }
-if (mode==='pristine') {
+if (clean) {
   if (git('-C',folder,'rev-parse','HEAD')!==revision || git('-C',folder,'status','--porcelain'))
     throw Error('Use a clean pinned upstream checkout')
 }
@@ -50,7 +54,7 @@ if (mode==='manual') {
       const started = performance.now()
       const result = await scanLocal(browser,{url,endpoint:'/data.json',template,probes,assets})
       const record = {browser:browser.version(),ms:Math.round(performance.now()-started),...result}
-      if (mode==='pristine') console.log(JSON.stringify(record,null,2))
+      if (clean || postFix) console.log(JSON.stringify(record,null,2))
       else {
         const summary = {browser:record.browser,ms:record.ms,blocked:record.blocked,
           observations:record.findings.map(({verdict,reason})=>({verdict,reason}))}
