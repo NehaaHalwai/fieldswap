@@ -7,7 +7,10 @@
     "typecheck": "tsc",
     "test": "npm run typecheck && npm run experiment && node experiments/local.ts",
     "rerun:warehouse": "node experiments/blind.ts --rerun-warehouse",
-    "test:dense": "node experiments/dense.ts"
+    "test:dense": "node experiments/dense.ts",
+    "test:fixtures": "node --test experiments/fixtures.test.ts",
+    "test:known": "node experiments/blind.ts",
+    "test:all": "npm test && npm run test:fixtures && npm run rerun:warehouse && npm run test:known && npm run test:dense"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

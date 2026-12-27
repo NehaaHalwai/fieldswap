@@ -21,6 +21,10 @@ jobs:
         run: google-chrome --version
       - name: Type check, browser regressions and loopback scan
         run: npm test
+      - name: Nested template, secondary GET fixtures and default-deny routing
+        run: npm run test:fixtures
+      - name: Known-case regressions (not a blind run)
+        run: npm run test:known
       - name: Warehouse only (post-fix rerun)
         run: npm run rerun:warehouse
       - name: Dense page accuracy and timing

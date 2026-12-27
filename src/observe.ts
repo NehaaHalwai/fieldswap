@@ -4,7 +4,7 @@ import { discover, type Trial } from './scan.ts'
 // Register before navigation. Verify actual bytes delivered, including a closing
 // control in the caller's series. A response alone cannot prove app consumption.
 export async function observe(page: Page, url: string, endpoint: string,
-    input: Trial['input'], short = false): Promise<Trial> {
+    input: Trial['input'], short = false, expectedBody = JSON.stringify(input)): Promise<Trial> {
   let count = 0
   const track = (r: {url():string}) => { if (r.url() === endpoint) count++ }
   page.on('request', track)
@@ -13,7 +13,7 @@ export async function observe(page: Page, url: string, endpoint: string,
     await page.goto(url, {waitUntil:'domcontentloaded',timeout:5000})
     const res = await response
     const payload = res?.ok() && res.request().method() === 'GET' ? await res.json().catch(() => null) : null
-    const verified = payload && Object.keys(input).every(k => payload[k] === input[k])
+    const verified = JSON.stringify(payload) === expectedBody
     const frames: Trial['frames'] = []
     // Allow initial paint, then sample across a bounded window. No app hooks.
     for (const delay of short ? [50,55,55] : [80,100,140,160,170]) {

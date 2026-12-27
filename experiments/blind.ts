@@ -5,6 +5,7 @@ const rerun = process.argv.includes('--rerun-warehouse')
 const selected = rerun ? cases.filter(c => c.name === 'Warehouse badge') : cases
 if (rerun && selected.length !== 1) throw new Error('Expected exactly one warehouse fixture')
 if (rerun) console.log('Post-fix rerun only. First blind result remains 14/15.')
+else console.log('Known-case regression. This is not a new blind evaluation.')
 const browser = await launch()
 let failures = 0
 try {

@@ -65,3 +65,17 @@ Discovery scans rendered HTML text in the main document, including below the fol
 Timing includes context creation, seven page loads, observations, classification and context cleanup. Nine calculations (eight fees and one midpoint) and four unkeyed list entries account for all unsure results. This is a controlled repeated-layout test, not an estimate of accuracy across real apps. No detection code was adjusted for this page.
 
 Initial GitHub check on PR head e48fa3f found no submitted reviews or inline comments. The only conversation comment was the [review request](https://github.com/NehaaHalwai/fieldswap/pull/1#issuecomment-8123247638). Check the [live PR](https://github.com/NehaaHalwai/fieldswap/pull/1) for later activity.
+
+## PR #1 follow-up · nested data and GET routing
+
+The earlier flat-runner description and timings above are historical. See [current runner contract](local-runner.md) for template paths, response format, explicit asset access and unsupported cases.
+
+Test-only commit 38efb2f preceded the implementation. Three separate failures were observed on the previous runner.
+
+| Test | Before | After |
+|---|---|---|
+| Nested cart and settings GETs | Template input had no flat baseline. Object.keys threw TypeError. | Both item prices and an escaped property name followed their individual paths. The secondary rate stayed fixed. |
+| Explicit request boundaries | Five undeclared pixel GETs reached the test server instead of zero. | Zero unexpected requests reached the server. Blocked image, query variant and POST were reported. |
+| Required secondary GET with flat primary | No rendered finding for n. | Display followed n. |
+
+The expanded fixture suite passed 6/6 locally, including exact asset access, redirect blocking, alias-safe one-leaf mutation, immutable template checks, invalid input rejection and diagnostic privacy. The new test uses a developer-controlled synthetic page on loopback. It does not count as the post-freeze independent app.

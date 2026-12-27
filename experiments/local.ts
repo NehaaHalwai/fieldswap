@@ -31,7 +31,7 @@ try {
   } as const
   const config = {...options,probes:{left:[30,10],right:[75,120]}} satisfies Parameters<typeof scanLocal>[1]
   await assert.rejects(scanLocal(browser,{...config,endpoint:'https://example.invalid/'}))
-  const results = await scanLocal(browser,config)
+  const {findings: results} = await scanLocal(browser,config)
   assert.deepEqual(results.map(r=>[r.key,r.verdict]),[
     ['#a\\:b','followed left'],['#out','followed right'],['#difference','unsure']
   ])
