@@ -1,25 +1,28 @@
 import type { Page } from 'playwright'
 import { discover, type Trial } from './scan.ts'
 
-// Register before navigation so an early response cannot be missed.
+// Register before navigation. Verify actual bytes delivered, including a closing
+// control in the caller's series. A response alone cannot prove app consumption.
 export async function observe(page: Page, url: string, endpoint: string,
-    input: Trial['input']): Promise<Trial> {
+    input: Trial['input'], short = false): Promise<Trial> {
   let count = 0
-  const track = (r: {url():string}) => { if (r.url()===endpoint) count++ }
-  page.on('request',track)
+  const track = (r: {url():string}) => { if (r.url() === endpoint) count++ }
+  page.on('request', track)
   try {
-    const response = page.waitForResponse(r=>r.url()===endpoint, {timeout:2000}).catch(()=>null)
-    await page.goto(url, {waitUntil:'domcontentloaded'})
+    const response = page.waitForResponse(r => r.url() === endpoint, {timeout:2500}).catch(() => null)
+    await page.goto(url, {waitUntil:'domcontentloaded',timeout:5000})
     const res = await response
-    const payload = res?.ok() ? await res.json().catch(()=>null) : null
-    const verified = payload && Object.keys(input).every(k=>payload[k]===input[k])
+    const payload = res?.ok() && res.request().method() === 'GET' ? await res.json().catch(() => null) : null
+    const verified = payload && Object.keys(input).every(k => payload[k] === input[k])
     const frames: Trial['frames'] = []
-    for (const delay of [100,175,175]) {
+    // Allow initial paint, then sample across a bounded window. No app hooks.
+    for (const delay of short ? [50,55,55] : [80,100,140,160,170]) {
       await page.waitForTimeout(delay)
-      frames.push(await page.evaluate(discover))
+      const frame = await page.evaluate(discover)
+      if (frame.length || frames.length) frames.push(frame)
     }
-    return {input,valid:Boolean(verified && count===1),frames}
+    return {input,valid:Boolean(verified && count === 1 && page.url() === url),frames}
   } finally {
-    page.off('request',track)
+    page.off('request', track)
   }
 }

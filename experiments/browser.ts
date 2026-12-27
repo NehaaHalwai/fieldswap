@@ -7,7 +7,7 @@ export const inputs = [base, base, {...base,total:1049}, {...base,subtotal:949},
   {...base,total:1598}, {...base,subtotal:812},base]
 
 export async function runTrials(browser:Browser, html:(input:typeof base,i:number)=>string,
-    missing=-1, series=inputs) {
+    missing=-1, series=inputs, short=false) {
   const ctx = await browser.newContext({serviceWorkers:'block'})
   const url='http://127.0.0.1:39871/'
   const endpoint = url+'quote'
@@ -21,7 +21,7 @@ export async function runTrials(browser:Browser, html:(input:typeof base,i:numbe
         if(target===endpoint && i!==missing) return route.fulfill({json:input})
         return route.abort()
       })
-      observations.push(await observe(page,url,endpoint,input))
+      observations.push(await observe(page,url,endpoint,input,short))
       await page.close()
     }
     return summarize(observations)

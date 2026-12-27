@@ -26,6 +26,8 @@ export function classify(rows: Observation[]): string {
       controls++
     } else probes.get(changed[0])!.add(input[changed[0]])
   }
+  // Require a closing control so late drift cannot look like a binding.
+  if (keys.some(k => rows.at(-1)!.input[k] !== first.input[k])) return 'unsure'
   if (controls < 2 || [...probes.values()].some(p => p.size < 2)) return 'unsure'
   if (rows.every(r => r.value === first.value)) return 'never moved'
   const matches = keys.filter(k => rows.every(r => r.input[k] === r.value))

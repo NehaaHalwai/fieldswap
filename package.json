@@ -3,9 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "experiment": "node --experimental-strip-types experiments/detection.ts"
+    "experiment": "node --experimental-strip-types experiments/detection.ts",
+    "typecheck": "tsc",
+    "test": "npm run typecheck && npm run experiment && node experiments/local.ts"
   },
   "devDependencies": {
-    "playwright": "^1.66.1"
+    "@types/node": "^26.6.12",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
   }
 }

@@ -10,13 +10,16 @@ try {
       const fragment = JSON.stringify(c.render(input,i)).replaceAll('<','\\u003c')
       return '<body><script>fetch("/quote").then(r=>r.json()).then(()=>{document.body.innerHTML='+fragment+'})</script>'
     })
+    const resolver = await browser.newPage()
     const observed = new Map(results.map(r=>[r.key,r.verdict]))
     for(const [id,expected] of Object.entries(c.expected)){
-      const actual = observed.get('#'+id) ?? 'absent'
+      const key = await resolver.evaluate(id => '#' + CSS.escape(id), id)
+      const actual = observed.get(key) ?? 'absent'
       console.log(c.name, id, '|',expected,'|',actual,actual===expected?'PASS':'FAIL')
       if (actual!==expected) failures++
-      observed.delete('#'+id)
+      observed.delete(key)
     }
+    await resolver.close()
     for(const [key,verdict] of observed) console.log('unscored',key,verdict)
   }
 } finally { await browser.close() }

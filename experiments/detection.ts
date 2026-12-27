@@ -1,87 +1,63 @@
-import { chromium } from 'playwright'
-import { classify, readAmount, type Observation } from '../src/detect.ts'
+import assert from 'node:assert/strict'
+import { assess } from '../src/scan.ts'
+import { launch, runTrials, inputs } from './browser.ts'
 
+const browser = await launch()
 const short = process.argv.includes('--short')
-const base = { subtotal: 999, total: 999 }
-const trials = [base, base, {...base,total:1049}, {...base,subtotal:949},
-  {...base,total:short ? 1136 : 1598}, {...base,subtotal:812}, base]
-
-const fixtures = [
-  ['direct', 'd.total', 'followed total'],
-  ['wrong binding', 'd.subtotal', 'followed subtotal'],
-  ['constant', '999', 'never moved'],
-  ['computed fee', 'd.total - d.subtotal', 'unsure'],
-  ['scaled', 'd.total * 2', 'unsure'],
-  ['unstable', 'd.total', 'unsure'],
-  ['duplicate', 'd.total', 'unsure'],
-  ['hidden duplicate', 'd.total', 'followed total'],
-  ['delayed', 'd.total', 'followed total'],
-  ['currency', 'd.total.toLocaleString("en-US",{minimumFractionDigits:2})', 'followed total'],
-  ['missing response', 'd.total', 'unsure'],
-  ['missing target', 'd.total', 'unsure'],
-  ['two numbers', 'd.total + " / " + d.subtotal', 'unsure'],
-  ['rounded', 'Math.round(d.total/100)*100', 'unsure'],
-  ['capped total', 'Math.min(d.total,1200)', 'unsure'],
-  ['late update', 'd.total', 'unsure'],
-  ['unstable controls', 'd.total', 'unsure'],
-] as const
-
-function fixture(name: string, expression: string, index: number) {
-  const extra = name === 'duplicate' ? '<output>999</output>' :
-    name === 'hidden duplicate' ? '<output hidden>999</output>' : ''
-  return '<meta charset="utf-8"><output></output>' + extra + '<script>' +
-    'fetch("/quote").then(r=>r.json()).then(d=>setTimeout(()=>{' +
-    'const el=document.querySelector("output"); el.textContent=' +
-    (name === 'currency' ? '"₹"+' : '') + expression + ';' +
-    (name === 'late update' ? 'setTimeout(()=>el.textContent=d.subtotal,250);' : '') +
-    (name === 'unstable' ? 'setInterval(()=>el.textContent=++d.total,20);' : '') +
-    (name === 'unstable controls' && index === 1 ? 'el.textContent=1000;' : '') +
-    (name === 'missing target' ? 'el.remove();' : '') +
-    'document.body.dataset.ready="true"},' + (name === 'delayed' ? 180 : 0) + '))</script>'
-}
-
-const browser = await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'chrome'})
+const series = inputs.map(d => short && d.total === 1598 ? {...d,total:1136} : d)
 let failures = 0
 try {
-  const ctx = await browser.newContext({serviceWorkers:'block'})
-  const page = await ctx.newPage()
-  let body = '', current = base, requests = 0, missing = false
-  await page.route('**/*', async route => {
-    const url = route.request().url()
-    if (url === 'http://127.0.0.1:39871/') return route.fulfill({contentType:'text/html',body})
-    if (url !== 'http://127.0.0.1:39871/quote') return route.abort()
-    requests++
-    if (missing) return route.abort()
-    return route.fulfill({json:current})
-  })
-  const start = performance.now()
-  console.log('Browser',browser.version())
-  for (const [name, expression, expected] of fixtures) {
-    const observations: Observation[] = []
-    const started = performance.now()
-    for (const [index,input] of trials.entries()) {
-      body = fixture(name,expression,index)
-      current = input
-      missing = name === 'missing response' && index === 2
-      requests = 0
-      await page.goto('http://127.0.0.1:39871/')
-      const ready = await page.locator('body[data-ready=true]').waitFor({state:'attached',timeout:850})
-        .then(()=>true, (e:Error)=>{if(e.name==='TimeoutError') return false; throw e})
-      const samples: (number|null)[] = []
-      if (ready) for (let i=0;i<3;i++) {
-        if(i) await page.waitForTimeout(short ? 55 : 175)
-        const texts = await page.locator('output:visible').allInnerTexts()
-        samples.push(texts.length === 1 ? readAmount(texts[0]) : null)
-      }
-      const value = ready && requests === 1 && samples.every(x=>x===samples[0]) ? samples[0] : null
-      observations.push({input,value})
-    }
-    const result = classify(observations)
-    if (result !== expected) failures++
-    console.log(name, '|', expected, '|', result, '|', Math.round(performance.now()-started), 'ms')
+  const results = await runTrials(browser, (_, i) => `
+    <body><main></main><script>
+    fetch('/quote').then(r=>r.json()).then(d=>{
+      document.querySelector('main').innerHTML =
+        '<div>Pay <b id="direct">'+d.total+'</b></div>'+
+        '<p id="wrong">Pay ₹'+d.subtotal+'</p>'+
+        '<i id="constant">999</i>'+
+        '<div id="fee">'+(d.total-d.subtotal)+'</div>'+
+        '<div id="scaled">'+(d.total*2)+'</div>'+
+        '<div id="unstable">999</div>'+
+        '<div id="duplicate">999</div><div id="duplicate">'+d.total+'</div>'+
+        '<div hidden>999</div><div id="shown">'+d.total+'</div>'+
+        '<div id="currency">₹'+d.total.toLocaleString("en-US",{minimumFractionDigits:2})+'</div>'+
+        '<div id="range">'+d.total+' / '+d.subtotal+'</div>'+
+        '<div id="rounded">'+(Math.round(d.total/100)*100)+'</div>'+
+        '<div id="capped">'+Math.min(d.total,1200)+'</div>'+
+        '<div id="late">'+d.total+'</div>'+
+        '<div id="controls">'+(${i}===1 ? 1000 : d.total)+'</div>'+
+        (${i}===2 ? '' : '<div id="conditional">'+d.total+'</div>')+
+        '<section><strong>'+d.total+'</strong></section>'+
+        '<article><p>999</p><p>'+d.total+'</p></article>'+
+        '<div id="label">'+(${i}===2 ? 'Tax ' : 'Total ')+d.total+'</div>'+
+        '<div id="status">'+(${i}===2 ? 'Sold ' : 'Left ')+999+'</div>'+
+        '<div id="timed"></div>'
+      setInterval(()=>document.getElementById('unstable').textContent=performance.now().toFixed(2),20)
+      setTimeout(()=>document.getElementById('late').textContent=d.subtotal,250)
+      setTimeout(()=>document.getElementById('timed').textContent=d.total,180)
+    })</script>`, -1, series, short)
+  const expected: Record<string,string> = {
+    '#direct':'followed total','#wrong':'followed subtotal','#constant':'never moved',
+    '#fee':'unsure','#scaled':'unsure','#unstable':'unsure','#duplicate':'unsure',
+    '#shown':'followed total','#currency':'followed total','#range':'unsure',
+    '#rounded':'unsure','#capped':'unsure','#late':'unsure','#controls':'unsure',
+    '#conditional':'unsure','#timed':'unsure','#label':'unsure','#status':'unsure',
+    'body > main:nth-of-type(1) > section:nth-of-type(1) > strong:nth-of-type(1)':'followed total',
+    'body > main:nth-of-type(1) > article:nth-of-type(1) > p:nth-of-type(1)':'unsure',
+    'body > main:nth-of-type(1) > article:nth-of-type(1) > p:nth-of-type(2)':'unsure'
   }
-  console.log('failures',failures,'elapsed ms',Math.round(performance.now()-start))
-} finally {
-  await browser.close()
-}
+  for (const [key,want] of Object.entries(expected)) {
+    const actual = results.find(r=>r.key===key)?.verdict ?? 'absent'
+    if (actual !== want) failures++
+    console.log(key,want,actual,actual===want?'PASS':'FAIL')
+  }
+  assert.equal(results.length,Object.keys(expected).length)
+  const wrong = results.find(r=>r.key==='#wrong')!
+  assert.equal(assess(wrong),'unconfirmed')
+  assert.equal(assess(wrong,{confirmed:false,field:'total'}),'unconfirmed')
+  assert.equal(assess(wrong,{confirmed:true,field:'total'}),'bug')
+  assert.equal(assess(wrong,{confirmed:true,field:'subtotal'}),'consistent')
+  const invalid = await runTrials(browser,()=>'<body><b id="fixed">999</b><script>fetch("/quote")</script>',2)
+  assert.equal(invalid.find(r=>r.key==='#fixed')?.verdict,'unsure')
+  console.log('missing response and intent checks PASS')
+} finally { await browser.close() }
 if (failures) process.exitCode=1
