@@ -43,7 +43,7 @@ The model columns report local turn metadata for work performed so far. Unknown 
 | Plan | This plan and [contributor rules](../AGENTS.md) | Repository inspection and editing acceptance criteria | gpt-6.3-astra | low |
 | Build | [Scanner](../src/scan.ts), [loopback runner](../src/local.ts), [classifier](../src/detect.ts) | TypeScript editing and shell execution | gpt-6.3-astra | low |
 | Test | [First blind run and separate regressions](whole-page-review.md) | Fresh-context subagent for unseen cases, Playwright through the shell | gpt-6.3-astra | low |
-| Review | [Local false-verdict review](whole-page-review.md). External review response pending | Inspect code and run counterexamples locally. Request @codex review on GitHub | gpt-6.3-astra locally, unknown remotely | low locally, unknown remotely |
+| Review | [Local false-verdict review](whole-page-review.md). No external review arrived before PR #1 merged. See [frozen baseline](frozen-engine.md) | Inspect code and run counterexamples locally. Request @codex review on GitHub | gpt-6.3-astra locally, unknown remotely | low locally, unknown remotely |
 | Document | [Experiment record](detection-experiment.md), [model log](model-log.md), README still due | Write reproducible evidence and limitations from test output | gpt-6.3-astra | low |
 | Ship | Pending Pages URL and signed-out smoke test | Use shell to check the published build and run Playwright against it | unknown | unknown |
 | Automate | [PR workflow](../.github/workflows/engine.yml) and [PR checks](https://github.com/NehaaHalwai/fieldswap/pull/1/checks). Scheduled checks pending | Edit PR workflow and inspect checks via shell | gpt-6.3-astra | low |
