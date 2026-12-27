@@ -46,6 +46,6 @@ The model columns report local turn metadata for work performed so far. Unknown 
 | Review | [Local false-verdict review](whole-page-review.md). External review response pending | Inspect code and run counterexamples locally. Request @codex review on GitHub | gpt-6.3-astra locally, unknown remotely | low locally, unknown remotely |
 | Document | [Experiment record](detection-experiment.md), [model log](model-log.md), README still due | Write reproducible evidence and limitations from test output | gpt-6.3-astra | low |
 | Ship | Pending Pages URL and signed-out smoke test | Use shell to check the published build and run Playwright against it | unknown | unknown |
-| Automate | Pending workflow files and verified Actions run links | Edit CI and scheduled workflow files, inspect run results | unknown | unknown |
+| Automate | [PR workflow](../.github/workflows/engine.yml) and [PR checks](https://github.com/NehaaHalwai/fieldswap/pull/1/checks). Scheduled checks pending | Edit PR workflow and inspect checks via shell | gpt-6.3-astra | low |
 
 No UI work or engine freeze belongs to the whole-page scan PR. The blind examples are now known. New claims of generalisation require a new independent evaluation.

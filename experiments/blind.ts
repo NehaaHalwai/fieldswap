@@ -1,11 +1,15 @@
 import { launch, runTrials } from './browser.ts'
 import { cases } from './held-out.ts'
 
+const rerun = process.argv.includes('--rerun-warehouse')
+const selected = rerun ? cases.filter(c => c.name === 'Warehouse badge') : cases
+if (rerun && selected.length !== 1) throw new Error('Expected exactly one warehouse fixture')
+if (rerun) console.log('Post-fix rerun only. First blind result remains 14/15.')
 const browser = await launch()
 let failures = 0
 try {
   console.log(browser.version())
-  for(const c of cases) {
+  for(const c of selected) {
     const results = await runTrials(browser, (input,i)=>{
       const fragment = JSON.stringify(c.render(input,i)).replaceAll('<','\\u003c')
       return '<body><script>fetch("/quote").then(r=>r.json()).then(()=>{document.body.innerHTML='+fragment+'})</script>'
@@ -20,7 +24,7 @@ try {
       observed.delete(key)
     }
     await resolver.close()
-    for(const [key,verdict] of observed) console.log('unscored',key,verdict)
+    for(const [key,verdict] of observed) { console.log('unscored',key,verdict); failures++ }
   }
 } finally { await browser.close() }
 console.log('failures', failures)

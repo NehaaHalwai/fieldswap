@@ -15,5 +15,8 @@
 | 2026-12-27 | Test · independent case author | gpt-6.3-astra | low | Fresh-context subagent received the fixture contract and no engine code. Settings verified from its own local turn metadata. | Delivered 13 unseen cases without running them. |
 | 2026-12-27 | Test · one blind run | gpt-6.3-astra | low | Evaluate first-pass discovery before any corrections. | 14/15 scored targets. CSS-escaped ID mismatch in scorer. Reported results before changes. No second blind run. |
 | 2026-12-27 | Review and document · whole page | gpt-6.3-astra | low | Examine false direct and constant verdicts and exercise the revisions separately. | Fixed fixture interpolation after 21 missing targets. npm test passed type checks, 21 targets, missing response, intent and loopback checks. See whole-page-review.md. |
+| 2026-12-27 | Review · PR 1 | gpt-6.3-astra | low | Check GitHub reviews, inline threads and conversation before attributing findings. | At e48fa3f only the review request was present. No findings to verify. |
+| 2026-12-27 | Test · post-fix rerun and dense scan | gpt-6.3-astra | low | Isolate the failed scorer case and quantify false verdicts with a separate 40-target page. | Warehouse passed separately. First blind result remains 14/15. Local dense scan took 6.763 s with zero false confident calls and 13 expected unsure results. |
+| 2026-12-27 | Automate · PR checks | gpt-6.3-astra | low | Run reproducible browser and type checks on contributions targeting main. | Added GitHub Actions workflow. Local npm test, warehouse and dense commands passed. Remote status is tracked in PR checks. |
 
 Source for model and effort is local session turn_context metadata. No session files are included. Use unknown for missing values.

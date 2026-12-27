@@ -22,7 +22,7 @@ A fresh-context subagent received the numeric contract and fixture interface, wi
 | Print copy | pay | followed total | followed total |
 | Changing promotion | offer | unsure | unsure |
 
-**14/15 scored targets, 12/13 complete cases.** One extra unscored observation was recorded as `#stock\:east` following subtotal. The observer escaped the colon correctly for CSS. The scorer compared it to the raw ID. Results were reported to the owner before changes. The scorer now uses CSS.escape. The held-out set was not rerun and the original failure stands. A separate loopback regression exercises a different colon-containing ID.
+**14/15 scored targets, 12/13 complete cases.** One extra unscored observation was recorded as `#stock\:east` following subtotal. The observer escaped the colon correctly for CSS. The scorer compared it to the raw ID. Results were reported to the owner before changes. The scorer now uses CSS.escape. The original failure stands. Only the failed case was subsequently selected for a post-fix rerun. A separate loopback regression exercises a different colon-containing ID.
 
 ## Local review of false verdicts
 
@@ -45,3 +45,23 @@ The first combined fixture had an incorrectly escaped interpolation, so all 21 e
 Call scanLocal from src/local.ts with a Playwright Browser and options containing a local HTTP page URL, same-origin endpoint, synthetic flat numeric baseline object, and two distinct valid probe numbers per field. It replaces that GET response with the synthetic object. The test in [experiments/local.ts](../experiments/local.ts) is an executable example. Use trusted developer-owned pages only. No account state is imported. Only same-origin static GET resources are allowed through the route handler. Do not use the runner as a sandbox for untrusted code.
 
 Discovery scans rendered HTML text in the main document, including below the fold. It does not cover canvas, cross-frame text, form values, shadow trees or every locale. Observed selectors and label context stay in memory. Do not persist selectors or raw page data in exports. No claim of full coverage, independent-app success, manual speedup, deployment or engine freeze.
+
+## PR #1 verification · 27 December 2026
+
+**Post-fix rerun** · Only Warehouse badge ran via `npm run rerun:warehouse`. Chrome 159.0.8154.113 found stock:east following subtotal, as expected (1/1). This checks the CSS selector fix on known data. The first blind score remains **14/15**.
+
+**Dense page** · Run `npm run test:dense`. An eight-row table renders 32 numeric cells from a mocked response and fixed counts. Four footer numbers and four unkeyed list rows bring the visible total to 40. A hidden amount follows total. Subtotal and total both start at 999, also shown by unrelated constants. The oracle is separate from the scanner. It compares every key and verdict, including which field was followed.
+
+| Local Chrome observation | Result |
+|---|---:|
+| Visible elements found | 40/40 |
+| Hidden elements reported | 0/1 |
+| False followed, including wrong field | 0/18 followed |
+| False never moved | 0/9 never moved |
+| Unsure | 13/40 (32.5%) |
+| Unexpected unsure | 0 |
+| One full scan, browser already launched | 6.763 seconds |
+
+Timing includes context creation, seven page loads, observations, classification and context cleanup. Nine calculations (eight fees and one midpoint) and four unkeyed list entries account for all unsure results. This is a controlled repeated-layout test, not an estimate of accuracy across real apps. No detection code was adjusted for this page.
+
+Initial GitHub check on PR head e48fa3f found no submitted reviews or inline comments. The only conversation comment was the [review request](https://github.com/NehaaHalwai/fieldswap/pull/1#issuecomment-8123247638). Check the [live PR](https://github.com/NehaaHalwai/fieldswap/pull/1) for later activity.

@@ -5,7 +5,9 @@
   "scripts": {
     "experiment": "node --experimental-strip-types experiments/detection.ts",
     "typecheck": "tsc",
-    "test": "npm run typecheck && npm run experiment && node experiments/local.ts"
+    "test": "npm run typecheck && npm run experiment && node experiments/local.ts",
+    "rerun:warehouse": "node experiments/blind.ts --rerun-warehouse",
+    "test:dense": "node experiments/dense.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
