@@ -54,3 +54,33 @@ The separate local comparison is not part of the pristine run. A fresh subagent 
 The automated run starts with the equal-score copy and uses the same probe plan. It excludes setup. For the human trial have the page and mock open before timing. Start at the first edit. Change a single score, save, refresh, observe, and restore it before probing another. Stop as soon as the wrong category and actual source are identified. Report elapsed time, answer and any failed attempts. Do not inspect the implementation or answer. Compare task completion as well as elapsed time. If either method fails to identify the mismatch, do not claim a speedup.
 
 Manual host setup initially timed out from another process in the sandbox. A host restart refused the first connection while starting up. After startup, page, script and data returned HTTP 200, all four scores were equal, and the answer and result paths returned 404. These setup issues are separate from the pristine scan.
+
+## Reveal and post-fix reruns · 27 December 2026
+
+This section follows the original run above. The owner explicitly ended the blind trial without submitting a time or answer. The ignored key identifies Memory (index 1) as showing Reaction (index 0). The original sealed observation had **11 unsure results in 12.158 s**. Frozen FieldSwap did not find the error. There were 11 blocked cross-origin stylesheets and 11 unlisted requests of type other.
+
+**No winner or speedup can be established.** The original shell invocation took 18.116 s including the equal-input check, harness startup, browser launch, scan and teardown. Approximately 5.958 s was outside the scan. That is combined overhead, not a separate setup measurement. Prior project selection, download, configuration and manual-server troubleshooting were not timed as setup. Manual setup and editing times are unknown. The failure to solve the task matters more than elapsed time.
+
+### Test-first evidence
+
+Commit f1b3bd5 added eight generic test groups. Five failed before changes. Distinct labelled zones yielded two unsure results. Separated units and a two-field ratio each yielded two unsure results. Changing a nearby term produced a false followed verdict. A denominator in a sibling span was unsure. Duplicate labels, reordered rows and split digits already produced unsure.
+
+Commit 8de78de retains the selector as a structural anchor and checks nearby nonnumeric labels at each observed level. Repeated peers need distinct captions. If captions change at a position, the result is unsure. A slash-delimited numeric child is read separately from direct text. Undelimited fragments remain conservative. No app-specific selector, label, fixture or response field is used. The classifier, readiness observer and runner are unchanged from ebca843.
+
+### Post-fix rerun, known application
+
+Run `node experiments/independent.ts post-fix` with the same pinned checkout. The original frozen run is reproducible at commit fbea8fa. The private challenge rerun used `post-fix-challenge` with the unchanged equal-score challenge copy. The original sealed record was not overwritten.
+
+| Target | Unmodified app after fix | Planted copy after fix |
+|---|---|---|
+| Reaction | /0/score | /0/score |
+| Memory | /1/score | /0/score |
+| Verbal | /2/score | /2/score |
+| Visual | /3/score | /3/score |
+| Four denominators | All never moved | All never moved |
+| Static score, scale and prose | All unsure | All unsure |
+| Scan only | 10.497 s | 10.313 s |
+
+Both pages loaded on all 11 trials each. Both had the same two groups of blocked requests as before. This is **4/4 after the fix on known data**. The original independent result remains 0/4. The planted mismatch is verified against the answer key. A developer must still confirm the intended field before a product bug is declared.
+
+Local `npm run test:all` passed type checking, 21 whole-page checks, loopback and intent checks, eight new groups, six fixture tests, the warehouse rerun, 15 known targets and the 40-target dense test. Dense scan time was 6.214 s with 13 expected unsure and zero false confident verdicts. No UI work.
