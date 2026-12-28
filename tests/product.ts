@@ -8,11 +8,16 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { listAssets } from '../src/assets.ts'
 
+import { publicRoot, exportTest } from '../web/export.ts'
+import { makeProbes } from '../web/model.ts'
+import { planProbes } from '../src/template.ts'
+
 const execute=promisify(execFile)
 await mkdir('.fieldswap',{recursive:true})
 const dir=await mkdtemp('.fieldswap/check-')
-const root='http://127.0.0.1:4173/'
-const server=await preview()
+const live=process.argv.includes('--live')
+const root=live?publicRoot:'http://127.0.0.1:4173/'
+const server=live?undefined:await preview()
 const browser=await chromium.launch({channel:'chrome'})
 try {
   const p=await browser.newPage()
@@ -75,6 +80,13 @@ try {
     const download=p.waitForEvent('download')
     await p.getByText('Export Playwright test').click()
     const file=await download
+    if(scenario!=='checkout' && scenario!=='inventory')throw Error('Unknown sample')
+    assert.equal(file.suggestedFilename(),'fieldswap-'+scenario+'.spec.ts')
+    const data=JSON.parse(await readFile('public/api/'+scenario+'.json','utf8'))
+    const samples=planProbes({baseline:data,probes:makeProbes(data)}).map(t=>t.input)
+    // Never execute an unverified remote download, even on a signed-out check.
+    const source=await readFile(await file.path(),'utf8')
+    assert.ok(source===exportTest(scenario,label,expected,samples,scenario==='checkout',live),'Unexpected export source')
     await file.saveAs(join(dir,file.suggestedFilename()))
     assert.doesNotMatch(await readFile(join(dir,file.suggestedFilename()),'utf8'),/48271|cookie|token|authorization|#primary/i)
     await p.locator('.switch').click()
@@ -93,7 +105,7 @@ try {
   await writeFile(config,"export default {testDir:'.',respectGitIgnore:false,workers:1,use:{channel:'chrome'}}")
   for(const version of ['original','fixed']){
     const result=await execute(process.execPath,['node_modules/@playwright/test/cli.js','test','--config',config,'--reporter=json'],
-      {env:{...process.env,FIELDSWAP_URL:root,FIELDSWAP_VERSION:version}})
+      {env:{...process.env,FIELDSWAP_URL:live?undefined:root,FIELDSWAP_VERSION:version}})
       .then(r=>({...r,code:0}),e=>e)
     const report=JSON.parse(result.stdout)
     assert.deepEqual(report.errors,[])
@@ -108,7 +120,7 @@ try {
       console.log('Downloaded test',field,version,test.status,'as expected')
     }
   }
-} finally {await browser.close();await server.close()}
+} finally {await browser.close();await server?.close()}
 
 const folder=join(dir,'dist')
 await mkdir(join(folder,'assets'),{recursive:true})
