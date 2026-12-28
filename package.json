@@ -11,11 +11,29 @@
     "test:fixtures": "node --test experiments/fixtures.test.ts",
     "test:known": "node experiments/blind.ts",
     "test:all": "npm test && npm run test:identity && npm run test:fixtures && npm run rerun:warehouse && npm run test:known && npm run test:dense",
-    "test:identity": "node experiments/identity.ts"
+    "test:identity": "node experiments/identity.ts",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "scan": "node src/cli.ts",
+    "test:product": "node tests/product.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "playwright": "^1.66.1",
     "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.6"
   }
 }

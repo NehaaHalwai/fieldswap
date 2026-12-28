@@ -1,0 +1,30 @@
+name: Playground and exported regressions
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * 1'
+permissions:
+  contents: read
+jobs:
+  product:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check approved engine blobs
+        run: |
+          test "$(git rev-parse HEAD:src/detect.ts)" = 59343f73986ffc5d0f3b38a98144d9e45a6d04f6
+          test "$(git rev-parse HEAD:src/scan.ts)" = 1362601ec7d0721513cb1ff3285e83a2c994bc6b
+          test "$(git rev-parse HEAD:src/observe.ts)" = 65d83c4d8cf2217ea08cf92f79dd129be29044f4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Scan both pages, run actual downloads and check CLI blocking
+        run: npm run test:product
