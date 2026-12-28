@@ -56,8 +56,12 @@ export async function confirmLocal(findings:Finding[],fields:string[],path?:stri
       try{
         await writeFile(path,await generate(row.key,field),{flag:'wx',mode:0o600})
         console.log('Playwright test exported. Set FIELDSWAP_CONFIG to your synthetic JSON file before running.')
-      }catch{
-        console.error('Export failed. Check dependencies and use a new .spec.ts path in an existing folder.')
+      }catch(e){
+        const code=(e as NodeJS.ErrnoException).code
+        console.error(code==='EEXIST'?'Export file already exists. Choose a new .spec.ts filename.':
+          code==='ENOENT'?'Export folder missing. Create the parent directory first.':
+          code==='EACCES'||code==='EPERM'?'Cannot write export. Choose a writable folder.':
+          'Could not generate the Playwright file. Run npm ci and check disk space.')
         process.exitCode=1
       }
     }

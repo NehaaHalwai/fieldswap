@@ -1,11 +1,13 @@
 import { chromium } from 'playwright'
 import { scanLocal } from './local.ts'
-import { loadConfig } from './config.ts'
+import { loadConfig, InputError } from './config.ts'
 import { confirmLocal } from './confirm.ts'
 
 async function run(file:string,confirm:boolean,path?:string) {
   const {config,fields}=await loadConfig(file)
-  const browser=await chromium.launch({channel:'chrome'})
+  const browser=await chromium.launch({channel:'chrome'}).catch(()=>{
+    throw new InputError('Chrome failed to launch. Install Google Chrome and check that this user can start it.')
+  })
   const {findings,blocked}=await scanLocal(browser,config).finally(()=>browser.close())
   for (const [i,row] of findings.entries()) {
     const label=process.stdout.isTTY ? JSON.stringify(row.key) : 'Value '+(i+1)
@@ -26,8 +28,16 @@ if(!file || (mode!==undefined && mode!=='--confirm') || extra.length ||
   process.exitCode=1
 } else {
   try {await run(file,mode==='--confirm',path)}
-  catch {
-    console.error('Scan failed. Check JSON, probe pairs, asset directory, Chrome and the loopback page. See docs/local-runner.md.')
+  catch (e) {
+    const message=e instanceof Error?e.message:''
+    const hint=e instanceof InputError?message:
+      message==='Expected an HTTP loopback page'||message==='Invalid URL'?'Invalid URL. Use an HTTP loopback page on localhost without credentials or fragment.':
+      message==='Expected a distinct same-origin GET URL'?'Use distinct same-origin GET paths. Remove duplicate page, endpoint, fixture or asset declarations.':
+      /ECONNREFUSED|ERR_CONNECTION_REFUSED/.test(message)?'Connection refused. Start your local app and verify the port in url.':
+      /Timeout|timed out/.test(message)?'Navigation timed out. Verify that the page loads within five seconds on the configured port.':
+      /page.goto/.test(message)?'Page navigation failed. Open the configured URL directly and remove redirects.':
+      'Browser observation failed. Check for a closed browser or a page that navigates during the scan.'
+    console.error(hint)
     process.exitCode=1
   }
 }

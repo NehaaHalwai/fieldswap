@@ -1,0 +1,5 @@
+{
+  "endpoint": "/api/order",
+  "baseline": {"subtotal": 999, "total": 999},
+  "probes": {"subtotal": [799, 899], "total": [1049, 1149]}
+}

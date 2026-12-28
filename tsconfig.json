@@ -8,6 +8,6 @@
     "types": ["node","vite/client"],
     "skipLibCheck": true
   },
-  "include": ["src", "experiments","web","tests","vite.config.ts"]
+  "include": ["src", "experiments","examples","web","tests","vite.config.ts"]
 }
 
