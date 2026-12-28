@@ -118,3 +118,16 @@ dialog a{color:var(--cyan);font-size:14px}
 @media(max-width:395px){.tabs button svg,nav button svg{display:none}.status i{display:none}.tabs button{padding-inline:6px}.primary{min-width:70px}.resultsTitle{flex-wrap:wrap;gap:6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 iframe{background:#131b28}
+
+.tour{font-size:14px;color:#bbcada;margin-top:12px}.tour strong{color:var(--cyan)}
+.question{display:flex;align-items:center;gap:8px;padding:0 22px 14px;font-size:13px;color:#c5d4e9;flex-wrap:wrap}
+.question button{min-width:54px;padding:6px 12px}
+.open .question{background:#182130}
+.mismatch button.gridrow,.mismatch.open button.gridrow{background:#321d29}
+.tag.bug,.tag.bug code,.mismatch .why{color:#ff9fa9}
+.tag.bug code{background:#502636}
+.tag.bug{font-weight:650}
+.result button.gridrow:focus-visible{outline-offset:-3px}
+.intent,.evidence{min-width:0;overflow-wrap:anywhere}
+.intent pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e16;padding:12px;font:12px/1.8 var(--mono);color:#8ce9db;border-radius:8px}
+@media(max-width:760px){.question{padding:0 14px 14px;gap:6px;font-size:12px}.question button{min-height:40px;min-width:44px}.tour{font-size:13px}}

@@ -11,11 +11,11 @@ npm ci
 npm run dev
 ```
 
-Open [the playground](http://127.0.0.1:5173/). Choose **Checkout**, click **Scan** and expand **Pay now**. Review the nine observations. Choose **total** and click **Confirm** if that is the intended binding. Switch on **Fixed version** and rescan. In **Inventory**, try **Available** against **available**. Edit a number or reset to start over.
+Open [the playground](http://127.0.0.1:5173/). Choose **Checkout**, click **Scan** and look at the first row, **Pay now**. Answer **Yes** to accept the observed field in one click. If the amount should show the total, choose **No**, review the nine observations, select **total** and click **Confirm** if that is the intended binding. Switch on **Fixed version** and rescan. In **Inventory**, try **Available** against **available**. Edit a number or reset to start over.
 
-- **Followed** means the visible number matched a single field through both changes and the controls. Only your confirmation of a different expected field marks a bug.
+- **Followed** means the visible number matched a single field through both changes and the controls. Only your confirmation of a different expected field turns the row red and replaces Followed with Bug.
 - **Never moved** means constant during these probes. Other inputs could still affect it.
-- **Unsure** means the evidence did not establish a reliable direct match. Inspect the reason and observations.
+- **Unsure** means the evidence did not establish a reliable direct match. Shipping subtracts subtotal from total. Reserved subtracts available stock from stock on hand. Each depends on two fields.
 
 Only **directly visible numbers** are supported. Calculated, hover-only and ambiguous values are outside scope. Hidden figures may be absent. Calculations that happen to equal a field throughout the probes can fool the scanner. The experiment cannot prove how source code is written.
 
@@ -40,7 +40,7 @@ npx playwright install chromium
 npx playwright test fieldswap-checkout.spec.ts
 ```
 
-The original checkout should fail for **Pay now → total**. Set `FIELDSWAP_VERSION=fixed` in the test terminal and repeat the same command. In PowerShell use `$env:FIELDSWAP_VERSION='fixed'`. For inventory substitute `fieldswap-inventory.spec.ts`. Override `FIELDSWAP_URL` with a playground root ending in a slash if needed. The version switch in the UI affects only that preview. Exports regenerate public synthetic probes and omit edits, browser state and local configuration.
+The test and its error name the visible label, such as **Pay now**. The original checkout should fail for **Pay now → total**. Set `FIELDSWAP_VERSION=fixed` in the test terminal and repeat the same command. In PowerShell use `$env:FIELDSWAP_VERSION='fixed'`. For inventory substitute `fieldswap-inventory.spec.ts`. Override `FIELDSWAP_URL` with a playground root ending in a slash if needed. The version switch in the UI affects only that preview. Exports regenerate public synthetic probes and omit edits, browser state and local configuration.
 
 ## Verification
 

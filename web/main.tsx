@@ -19,7 +19,11 @@ const wait=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms))
 type Display = Finding & {label:string,currency:boolean}
 const kind=(r:Finding)=>r.verdict.split(' ')[0]
 const wording=(r:Finding)=>kind(r)==='followed'?'Followed':kind(r)==='never'?'Never moved':'Unsure'
-function why(r:Finding) {
+function why(r:Display) {
+  if(r.reason==='No consistent direct match'){
+    if(r.label==='Shipping') return 'Shipping is total minus subtotal. Both fields affect it.'
+    if(r.label==='Reserved') return 'Reserved is stock on hand minus available stock. Both fields affect it.'
+  }
   if(kind(r)==='followed') return 'Matched this field exactly on every change.'
   if(kind(r)==='never') return 'Stayed the same through all probes.'
   return r.reason==='No consistent direct match'?'No single field matched. It may be calculated.':r.reason
@@ -63,6 +67,16 @@ function Playground({scenario}:{scenario:Scenario}){
   const [opened,setOpened]=useState('')
   const [choices,setChoices]=useState<Record<string,string>>({})
   const [confirmed,setConfirmed]=useState<Record<string,string>>({})
+  const first=scenario==='checkout'?'Pay now':'Available'
+  const answer=(id:string,value:string)=>{
+    setChoices(prev=>({...prev,[id]:value}))
+    setConfirmed(prev=>({...prev,[id]:value}))
+    setOpened(id)
+    requestAnimationFrame(()=>document.getElementById('export'+id)?.focus())
+  }
+  useEffect(()=>{
+    if(results.length) document.querySelector<HTMLButtonElement>('.result button.gridrow')?.focus()
+  },[results])
   const running=step>0
   const loaded=Object.keys(baseline).length>0
   const current=()=>frame.current?.contentWindow?.sample
@@ -107,7 +121,7 @@ function Playground({scenario}:{scenario:Scenario}){
       })
       if(!found.length)throw Error('No visible values were found. Reset the sample and retry.')
       setTrials(observations)
-      setResults(found)
+      setResults(found.sort((a,b)=>Number(b.label===first)-Number(a.label===first)))
     } catch(e){setError(e instanceof Error?e.message:'Scan interrupted. Please reset and retry.')}
     finally {setStep(0); setLive(baseline); current()?.paint(baseline)}
   }
@@ -115,7 +129,7 @@ function Playground({scenario}:{scenario:Scenario}){
     if(!confirmed[row.key])return
     const defaults={...current()!.initial}
     const samples=planProbes({baseline:defaults,probes:makeProbes(defaults)})
-    const code=exportTest(scenario,row.key,confirmed[row.key],samples.map(t=>t.input),row.currency)
+    const code=exportTest(scenario,row.label,confirmed[row.key],samples.map(t=>t.input),row.currency)
     const blob=URL.createObjectURL(new Blob([code],{type:'text/plain'}))
     const a=document.createElement('a')
     a.href=blob;a.download='fieldswap-'+scenario+'.spec.ts';a.click()
@@ -123,6 +137,7 @@ function Playground({scenario}:{scenario:Scenario}){
   }
   const status=running ? (changed?'Changing '+changed:'Checking baseline') : results.length?'Scan complete':'Ready to scan'
   return <>
+    <p className="tour">Start with <strong>Scan</strong>, then check <strong>{first}</strong>. Does it follow the field you expect?</p>
     <div className="toolbar">
       <div className="tabs" aria-label="Sample page">
         {(['checkout','inventory'] as const).map(s=><button key={s} disabled={running} aria-pressed={scenario===s}
@@ -170,7 +185,7 @@ function Playground({scenario}:{scenario:Scenario}){
         <span className="status" aria-live="polite"><i/>{status}{running?' · '+step+'/'+count:results.length?' · '+results.length+' values':''}</span></div>
       {!results.length?<div className="empty">
         {running?<><progress max={count} value={step}/>Reading visible values after each change…</>:
-          <><ScanLine size={23}/><span>Run a scan to see which API fields each number follows.</span></>}
+          <><ScanLine size={23}/><span>Scan to see what changes when two matching numbers pull apart.</span></>}
       </div>:<>
         <div className="head gridrow"><span>Visible value</span><span>Observed</span><span>Why</span><span/></div>
         {results.map(row=>{
@@ -178,14 +193,23 @@ function Playground({scenario}:{scenario:Scenario}){
           const assessment=assess(row,{field:expected,confirmed:!!expected})
           const open=opened===id
           const field=row.verdict.slice('followed '.length)
-          return <div key={id} className={'result '+(open?'open':'')}>
+          const bug=assessment==='bug'
+          return <div key={id} className={'result '+(open?'open ':'')+(bug?'mismatch':'')}>
             <button className="gridrow" aria-expanded={open} onClick={()=>setOpened(open?'':id)}>
-              <span className="name">{row.label}{assessment==='bug'&&<em>Bug</em>}{assessment==='consistent'&&<CheckCircle2 size={15}/>}</span>
-              <span className={'tag '+kind(row)}>
-                {kind(row)==='followed'?<Waypoints/>:kind(row)==='never'?<Minus/>:<CircleHelp/>}
-                {wording(row)}{kind(row)==='followed'&&<code>{field}</code>}
-              </span><span className="why">{why(row)}</span><ChevronRight className="chevron" size={17}/>
+              <span className="name">{row.label}{assessment==='consistent'&&<CheckCircle2 size={15}/>}</span>
+              <span className={'tag '+(bug?'bug':kind(row))}>
+                {bug?<AlertTriangle/>:kind(row)==='followed'?<Waypoints/>:kind(row)==='never'?<Minus/>:<CircleHelp/>}
+                {bug?'Bug':wording(row)}{kind(row)==='followed'&&<code>{field}</code>}
+              </span><span className="why">{bug?'Expected '+expected+', observed '+field:why(row)}</span><ChevronRight className="chevron" size={17}/>
             </button>
+            {kind(row)==='followed'&&!expected&&<div className="question" role="group" aria-label={row.label+' follows '+field}>
+              <span>Is this the expected field?</span>
+              <button className="outline" onClick={()=>answer(id,field)}>Yes</button>
+              <button className="outline" onClick={()=>{
+                setOpened(id)
+                requestAnimationFrame(()=>document.getElementById('intent'+id)?.focus())
+              }}>No</button>
+            </div>}
             {open&&<div className="detail">
               <div className="evidence"><strong>Probe observations</strong>
                 {trials.map((t,i)=>{
@@ -199,10 +223,14 @@ function Playground({scenario}:{scenario:Scenario}){
                   <div className="choose"><select id={'intent'+id} value={selected||''} onChange={e=>{
                     setChoices({...choices,[id]:e.target.value});setConfirmed({...confirmed,[id]:''})
                   }}><option value="">Choose expected field</option>{Object.keys(baseline).map(f=><option key={f}>{f}</option>)}</select>
-                    <button disabled={!selected} className="outline" onClick={()=>setConfirmed({...confirmed,[id]:selected})}><Check size={15}/>Confirm</button></div>
+                    <button disabled={!selected} className="outline" onClick={()=>answer(id,selected)}><Check size={15}/>Confirm</button></div>
                   {!expected?<p>Only you can confirm what this value should follow.</p>:<>
-                    {assessment==='bug'?<p className="error"><AlertTriangle size={16}/>Bug confirmed. Expected {expected}, observed {field}.</p>:<p className="good">Matches your expected field.</p>}
-                    <button className="outline" onClick={()=>download(row)}><Download size={15}/>Export Playwright test</button><p>Uses fresh sample numbers. Your edits stay here.</p>
+                    {assessment==='bug'?<p className="error" role="status"><AlertTriangle size={16}/>Bug confirmed. Expected {expected}, observed {field}.</p>:<p className="good">Matches your expected field.</p>}
+                    <button id={'export'+id} className="outline" onClick={()=>download(row)}><Download size={15}/>Export Playwright test</button><p>Uses fresh sample numbers. Your edits stay here.</p>
+                    <strong>Run the downloaded test</strong>
+                    <p>Save it in the FieldSwap project root. Keep npm run dev running on port 5173. In a second terminal run</p>
+                    <pre>npx playwright install chromium{'\n'}npx playwright test fieldswap-{scenario}.spec.ts</pre>
+                    <p>Tests use the original page by default. For the fixed page in PowerShell, set <code>$env:FIELDSWAP_VERSION='fixed'</code> and repeat the test command.</p>
                   </>}
                 </>:<><strong>{wording(row)}</strong><p>{why(row)} {kind(row)==='never'?'This does not prove the number is hardcoded.':'Only a direct numeric binding can be confirmed.'}</p></>}
               </div>
@@ -227,7 +255,7 @@ function App(){
     </div></header>
     <main className="wrap">
       <h1>Binding playground</h1>
-      <p className="intro">Change one API field at a time and see which numbers move on the page.</p>
+      <p className="intro">Two equal numbers can hide a wrong binding. Change one API field at a time to see which moves.</p>
       <Playground key={scenario} scenario={scenario}/>
       <aside><Info size={16}/>Scans directly visible numbers. Calculated, hover-only or ambiguous values aren’t supported.</aside>
     </main>

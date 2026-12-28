@@ -1,8 +1,8 @@
 import type { Scenario, Data } from './model.ts'
 
 // Only synthetic fixture keys and numeric samples can enter the downloaded source.
-export function exportTest(scenario:Scenario, selector:string, field:string, samples:Data[], currency:boolean) {
-  if (!/^#[a-z]+$/.test(selector) || !/^[a-zA-Z]+$/.test(field) ||
+export function exportTest(scenario:Scenario, label:string, field:string, samples:Data[], currency:boolean) {
+  if (!/^[A-Za-z ]+$/.test(label) || !/^[a-zA-Z]+$/.test(field) ||
       samples.some(row=>!Object.hasOwn(row,field) || Object.entries(row).some(([k,v])=>
         !/^[a-zA-Z]+$/.test(k) || !Number.isSafeInteger(v)))) throw Error('Unsupported test inputs')
   return [
@@ -10,7 +10,7 @@ export function exportTest(scenario:Scenario, selector:string, field:string, sam
     "",
     "// Set FIELDSWAP_URL to the playground root (with trailing slash).",
     "// Set FIELDSWAP_VERSION=fixed to check the corrected page.",
-    "test('"+scenario+" "+selector+" follows "+field+"', async ({page}) => {",
+    "test('"+scenario+" "+label+" follows "+field+"', async ({page}) => {",
     "  const base = process.env.FIELDSWAP_URL || 'http://127.0.0.1:5173/'",
     "  const url = new URL('fixture.html', base)",
     "  url.searchParams.set('scenario', '"+scenario+"')",
@@ -24,7 +24,7 @@ export function exportTest(scenario:Scenario, selector:string, field:string, sam
     "    expect(await (await delivered).json()).toEqual(sample)",
     "    const value = sample."+field,
     currency ? "    const expected = '₹' + value.toLocaleString('en-US')" : "    const expected = String(value)",
-    "    await expect(page.locator('"+selector+"'), 'binding mismatch: "+selector+" must follow "+field+"').toHaveText(expected,{timeout:2000})",
+    "    await expect(page.getByLabel('"+label+"', {exact:true}), 'binding mismatch: "+label+" must follow "+field+"').toHaveText(expected,{timeout:2000})",
     "  }",
     "})",""
   ].join('\n')
