@@ -2,6 +2,28 @@
 
 Use Node 24, installed Chrome and `npm ci`. The [loopback runner](../src/local.ts) is a programmatic API. Use a trusted local app with synthetic data. Run `npm run test:fixtures` for a complete two-API example that starts its own HTTP server.
 
+## Confirm and export on your own page
+
+From the repository root, use a local terminal so you can see the numbered CSS selectors. Use synthetic inputs only. The config is developer-supplied and cannot be checked automatically for private content.
+
+```sh
+npm run scan -- .fieldswap/config.json --confirm --export binding.spec.ts
+```
+
+Choose a followed row and then an expected field by number. For nested templates the field list uses JSON pointers. Type `yes` only if the selection is correct. The CLI reports Match or Mismatch with both fields. A mismatch is a completed scan. The generated Playwright assertion supplies the failing exit code for CI. An invalid selection, an unsure or constant row, or declining confirmation produces no test and exits with code 2. Existing files are never overwritten. The output directory must exist.
+
+The spec bundles the scanner and its GET restrictions. It imports only Node built-ins and `@playwright/test`. It reads the same synthetic JSON file at runtime, so no local URL, response body, field name, selector, credentials or browser state needs to travel in the export. Salted fingerprints match the selector and expected field. They are not encryption and guessable names can be inferred. Keep tests private for sensitive projects. Use a clean Playwright project with no additional tracing, private storage or custom reporters.
+
+Run from the project root with the app running. Install Playwright Test if copying the spec to another project. The default config path is `.fieldswap/config.json` relative to the working directory. Override it with `FIELDSWAP_CONFIG` when using another path. Asset directories are relative to the JSON file.
+
+```powershell
+$env:FIELDSWAP_CONFIG = '.fieldswap/config.json'
+npx playwright install chromium
+npx playwright test binding.spec.ts
+```
+
+Correct the app and run the same test again. A missing field, missing target or inconclusive scan fails separately from a confirmed wrong binding. Reconfirm after changes to selectors or field names. Reusing a selector for a different display can change what the test checks. Run `npm run test:local-export` to reproduce the two-endpoint order example, including blocked requests and an unchanged spec on both versions.
+
 ## Example
 
 The page below is assumed to fetch the exact paths /cart and /settings?lang=en. Change the URL, fixtures and static assets to fit the local app. No remote API is needed.

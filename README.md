@@ -37,9 +37,17 @@ Start a trusted app on HTTP loopback. Copy [examples/scan.json](examples/scan.js
 npm run scan -- .fieldswap/config.json
 ```
 
-The CLI reports observations and blocked request groups. Intent confirmation and test downloads are playground features. No live API passthrough. Read the [runner guide](docs/local-runner.md) for restrictions and privacy.
+For a regression test, run the interactive version instead. Choose a numbered **followed** value, choose its intended field, then type **yes**. A mismatch prints both field names. The command writes a new spec only after confirmation.
 
-## Run a downloaded test
+```sh
+npm run scan -- .fieldswap/config.json --confirm --export binding.spec.ts
+npx playwright install chromium
+npx playwright test binding.spec.ts
+```
+
+Keep the local app running. The standalone spec uses Playwright Test and your existing synthetic JSON config, with no FieldSwap import. It should fail on a confirmed mismatch. Fix the app and rerun the same test. Omit `--export binding.spec.ts` to confirm without writing a file. See the [runner guide](docs/local-runner.md) for config paths, privacy and limits.
+
+## Run a playground download
 
 After confirming a field, click **Export Playwright test**. Save the download in the repository root. Run `npm ci` first. Downloads from Pages target the public site automatically. For local downloads keep the dev server running. The file needs only Playwright Test and a running sample page. In another terminal run
 
@@ -64,7 +72,7 @@ The test and its error name the visible label, such as **Pay now**. The original
 
 ## Verification
 
-- `npm run test:all` runs type checks and the existing engine, browser and routing regressions.
+- `npm run test:all` runs type checks and the existing engine, browser, routing and [local export regressions](tests/local-export.ts).
 - `npm run build` followed by `npm run test:product` tests the production build on port 4173 with installed Chrome. It downloads both tests, requires the two specific failures and checks both fixes. It also tests the CLI against a temporary loopback server.
 - [Product CI](.github/workflows/product.yml) runs on PRs. The [health check](https://github.com/NehaaHalwai/fieldswap/actions/workflows/product.yml) also checks the signed-out live site every Monday at 05:17 UTC and on manual dispatch. Run `npm run test:product -- --live` to check Pages locally. It has read-only repository permissions and no deploy step.
 

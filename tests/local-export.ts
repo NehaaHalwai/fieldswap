@@ -4,6 +4,19 @@ import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { join, resolve } from 'node:path'
 
+import { choose } from '../src/confirm.ts'
+
+const rows=['followed base','never moved','unsure'].map((verdict,i)=>({key:String(i),verdict,reason:''}))
+async function answer(...answers:string[]){
+  return choose(rows,['base','due'],async()=>answers.shift()??'')
+}
+for(const entry of [[''],['2'],['3'],['9'],['1','4'],['1','2','no'],['1','2','']]){
+  assert.equal(await answer(...entry),undefined)
+}
+assert.equal((await answer('1','1','yes'))?.result,'consistent')
+assert.equal((await answer('1','2','yes'))?.result,'bug')
+console.log('Intent gate rejected missing, invalid, constant and unsure choices')
+
 function invoke(args:string[],input='',env=process.env){
   return new Promise<{code:number,output:string}>((done,reject)=>{
     const child=execFile(process.execPath,args,{env},(error,out,err)=>{
@@ -51,12 +64,19 @@ try{
   const pw=join(dir,'playwright.config.ts')
   await writeFile(pw,"export default {testDir:'.',respectGitIgnore:false,workers:1,use:{channel:'chrome'}}")
   for(fixed of [false,true]){
-    const run=await invoke(['node_modules/@playwright/test/cli.js','test','--config',pw,'--reporter=line'],'',
+    const run=await invoke(['node_modules/@playwright/test/cli.js','test','--config',pw,'--reporter=json'],'',
       {...process.env,FIELDSWAP_CONFIG:resolve(file)})
     assert.equal(run.code,fixed?0:1)
-    if(fixed)assert.match(run.output,/1 passed/)
-    else assert.match(run.output,/Binding mismatch/)
-    assert.doesNotMatch(run.output,/privateValue|private-order|syntheticMarker/)
+    const report=JSON.parse(run.output)
+    assert.deepEqual(report.errors,[])
+    assert.equal(report.suites.length,1)
+    const result=report.suites[0].specs[0].tests[0].results[0]
+    assert.equal(result.status,fixed?'passed':'failed')
+    if(!fixed){
+      assert.match(result.error.message,/Binding mismatch/)
+      assert.match(result.error.message,/bug/)
+      assert.doesNotMatch(result.error.message,/privateValue|private-order|syntheticMarker/)
+    }
     console.log(fixed?'Same test passed after correcting binding':'Broken page failed the binding assertion')
   }
   assert.deepEqual(unexpected,[])

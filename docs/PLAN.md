@@ -20,18 +20,22 @@ Start 27 December. Before interface work, use a real browser and a synthetic rea
 
 Test equal initial values, wrong and correct bindings, constants, calculations, unstable and duplicated elements, slow rendering, missing responses and formatting. Record every mismatch. A stable display does not prove hardcoding. Limited probes cannot establish intent or distinguish every function from a direct binding. If confidence fails, narrow supported formats and report the boundary.
 
-## Build and test
+## Original build and test schedule
 
 - **28 Dec** · Keep the classifier unfrozen until review and repeatable browser trials are complete. Add a Node.js and Playwright local runner for a developer-owned loopback app. Start with one read-only endpoint, automatic discovery of visible numeric text and finite direct numeric fields. Require a developer-confirmed expected field before reporting a bug.
 - **29 Dec** · Build a dark React, Vite, Tailwind and Lucide playground for checkout and inventory. Show the actual field changes, observed labels and reasons. Use the shared engine with an in-browser adapter over synthetic responses. Export a standalone Playwright regression test and verify failure before correction and success after. No paid APIs, server-side URL fetching or uploaded repositories.
 - **After engine freeze** · Choose a small independently authored open-source app. Pin revision, license, setup, configuration, patches including zero-change results, failures and timing. Preserve the frozen result before any fixes. Time manual mock editing and FieldSwap on equivalent tasks from the same initial state. Separate setup, elapsed time and operator work. Report the raw observations even if manual editing wins. An automated baseline cannot substitute for human timing.
 - **30 Dec** · Test delays, hidden nodes, changed order, ambiguous bindings, missing data, unsupported formats and export privacy. Use synthetic fixtures only in CI. Keep fitness and IndexedDB history out until all required work is verified.
 
-## Review, document, ship and automate
+## Original review, documentation and release plan
 
 Open a pull request, request @codex review, verify the actual response and record findings and fixes separately. README should include setup, supported inputs, a one-minute walkthrough, privacy, limitations and evidence links. Check the GitHub publication inventory before pushing. Ship the static playground via Pages and test the public link signed out. On 31 December run the final smoke test and collect the PR, CI, review, live URL and demo evidence. Confirm the contest deadline separately.
 
 Use GitHub Actions for type checks, unit tests, browser regressions and build on PRs. Schedule a regression health check that verifies planted errors, controls and the exported test on both broken and corrected fixtures. Fail visibly on drift. Keep minimal permissions and no private inputs. Record completed work and actual model metadata in [the model log](model-log.md).
+
+## Delivery status · 28 December 2026
+
+[PR #2](https://github.com/NehaaHalwai/fieldswap/pull/2) froze the engine at 3b15513. [PR #3](https://github.com/NehaaHalwai/fieldswap/pull/3) shipped the playground code and [PR #4](https://github.com/NehaaHalwai/fieldswap/pull/4) enabled Pages. The signed-out check confirmed both planted errors and verified both exported tests against broken and fixed live pages. The local runner now supports [confirmation and standalone tests](local-runner.md). The [initial 0/4 and known rerun](independent-app.md) and [inconclusive expense chart](independent-expenses.md) remain distinct. Manual timing was incomplete. No speedup is claimed.
 
 ## Lifecycle evidence map
 
@@ -43,9 +47,9 @@ The model columns report local turn metadata for work performed so far. Unknown 
 | Plan | This plan and [contributor rules](../AGENTS.md) | Repository inspection and editing acceptance criteria | gpt-6.3-astra | low |
 | Build | [Scanner](../src/scan.ts), [loopback runner](../src/local.ts), [classifier](../src/detect.ts) | TypeScript editing and shell execution | gpt-6.3-astra | low |
 | Test | [First blind run and separate regressions](whole-page-review.md) | Fresh-context subagent for unseen cases, Playwright through the shell | gpt-6.3-astra | low |
-| Review | [Local false-verdict review](whole-page-review.md). No external review arrived before PR #1 merged. See [frozen baseline](frozen-engine.md) | Inspect code and run counterexamples locally. Request @codex review on GitHub | gpt-6.3-astra locally, unknown remotely | low locally, unknown remotely |
-| Document | [Experiment record](detection-experiment.md), [model log](model-log.md), README still due | Write reproducible evidence and limitations from test output | gpt-6.3-astra | low |
-| Ship | Pending Pages URL and signed-out smoke test | Use shell to check the published build and run Playwright against it | unknown | unknown |
-| Automate | [PR workflow](../.github/workflows/engine.yml) and [PR checks](https://github.com/NehaaHalwai/fieldswap/pull/1/checks). Scheduled checks pending | Edit PR workflow and inspect checks via shell | gpt-6.3-astra | low |
+| Review | [Local false-verdict review](whole-page-review.md). No external review arrived before PRs #1 and #3 merged. See [frozen baseline](frozen-engine.md) | Inspect code and run counterexamples locally. Request @codex review on GitHub | gpt-6.3-astra locally, unknown remotely | low locally, unknown remotely |
+| Document | [Experiment record](detection-experiment.md), [model log](model-log.md), [README](../README.md) | Write reproducible evidence and limitations from test output | gpt-6.3-astra | low |
+| Ship | [Live site](https://nehaahalwai.github.io/fieldswap/), [deployment](https://github.com/NehaaHalwai/fieldswap/actions/runs/52277549202) | Signed-out Playwright scans and downloaded regression tests via shell | gpt-6.3-astra | low |
+| Automate | [PR workflow](../.github/workflows/engine.yml) and [PR checks](https://github.com/NehaaHalwai/fieldswap/pull/1/checks). [Weekly workflow](../.github/workflows/product.yml) and [successful manual run](https://github.com/NehaaHalwai/fieldswap/actions/runs/52277659715) | Edit PR workflow and inspect checks via shell | gpt-6.3-astra | low |
 
-No UI work or engine freeze belongs to the whole-page scan PR. The blind examples are now known. New claims of generalisation require a new independent evaluation.
+The blind examples are now known. New claims of generalisation require a new independent evaluation.
