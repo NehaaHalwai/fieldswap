@@ -1,0 +1,8 @@
+{
+  "url": "http://127.0.0.1:3000/",
+  "endpoint": "/api/cart",
+  "template": {"order":{"subtotal":999,"total":999},"currency":"INR"},
+  "probes": {"/order/subtotal":[810,780],"/order/total":[1040,1200]},
+  "fixtures": {"/api/settings":{"locale":"en-IN"}},
+  "assets": []
+}
