@@ -71,7 +71,14 @@ export async function scanLocal(browser: Browser, options: ScanOptions) {
         } else if (!assets.has(target.href) || !['script','stylesheet','image','font'].includes(type)) {
           return deny('unlisted')
         }
-        const response = await route.fetch({maxRedirects:0})
+        const response = await route.fetch({maxRedirects:0,timeout:4500}).catch(async error=>{
+          // A rejected route handler otherwise prints Playwright's private request log.
+          const reason=/ECONNREFUSED/.test(String(error))?'connectionrefused':
+            /timeout/i.test(String(error))?'timedout':'failed'
+          await route.abort(reason).catch(()=>{})
+          return null
+        })
+        if(!response)return
         if (response.status() >= 300 && response.status() < 400) return deny('redirect')
         return route.fulfill({response})
       })

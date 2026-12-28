@@ -8,7 +8,17 @@ Which API field does that number actually display? A checkout can show ₹999 ev
 2. **Pay now** follows **subtotal**. If it should show the order total, click **No**, select **total** and **Confirm**. The red row records your decision.
 3. Export the test, then switch on **Fixed version** and scan again. **Pay now** now follows **total**. Try the same experiment with **Available** in [Inventory](https://nehaahalwai.github.io/fieldswap/#inventory).
 
-## Try it locally
+## First local scan in one command
+
+Use Node 24 and installed Google Chrome. Clone this repository and run `npm ci` once from its root. In PowerShell use `npm.cmd` if script execution is restricted.
+
+```sh
+npm run demo
+```
+
+Enter **1** for Pay now, **2** for total, then **yes**. FieldSwap starts a private loopback server with a [broken sample](examples/demo.html) and [synthetic config](examples/demo.json), scans it, exports a Playwright spec and runs it twice. Expect a binding failure on the original page and a pass after the sample switches to total. The command stops the server afterward. Each run creates a fresh ignored `.fieldswap/demo-*` directory. Repeating the command starts a new session. No personal config or running app is needed.
+
+## Try the browser playground locally
 
 Use Node 24, npm and Google Chrome. From the repository root run
 
@@ -31,7 +41,7 @@ The playground fetches a bundled synthetic sample, then replays probe JSON throu
 
 ## Scan your app
 
-Start a trusted app on HTTP loopback. Copy [examples/scan.json](examples/scan.json) to `.fieldswap/config.json` (create the directory first). Set your page URL, primary endpoint, synthetic template and two distinct alternatives for each numeric leaf. Add required GET fixtures and optionally set `assetDirectory` to the static build root. Then run
+This separate workflow requires your own running app and a config file. For the bundled example use `npm run demo`. Start a trusted app on HTTP loopback. Copy [examples/scan.json](examples/scan.json) to `.fieldswap/config.json` (create the directory first). Set your page URL, primary endpoint, synthetic template and two distinct alternatives for each numeric leaf. Add required GET fixtures and optionally set `assetDirectory` to the static build root. Then run
 
 ```sh
 npm run scan -- .fieldswap/config.json

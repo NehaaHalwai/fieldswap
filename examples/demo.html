@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Example order</title>
+<main>Pay now <strong id="pay"></strong></main>
+<script>
+fetch('/api/order').then(r => r.json()).then(order => {
+  document.getElementById('pay').textContent = '₹' + order.subtotal
+})
+</script></html>

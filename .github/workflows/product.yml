@@ -30,6 +30,10 @@ jobs:
         run: npm run test:product
       - name: Verify local confirmation and standalone regression on broken and fixed orders
         run: npm run test:local-export
+      - name: Diagnose configuration failures and exercise the bundled first run
+        run: |
+          npm run test:diagnostics
+          printf '1\n2\nyes\n' | npm run demo
       - name: Verify signed-out Pages scans and downloaded tests
         if: github.event_name != 'pull_request'
         run: npm run test:product -- --live
