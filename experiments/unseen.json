@@ -1,0 +1,33 @@
+{
+  "revision": "5bebf01dabf14b4f9bf6542ac6a998e5e9513fd8",
+  "page": "/",
+  "files": {
+    "/": "index.html",
+    "/src/main.js": "src/main.js",
+    "/style/style.css": "style/style.css",
+    "/images/icon-work.svg": "images/icon-work.svg",
+    "/images/image-jeremy.png": "images/image-jeremy.png",
+    "/images/favicon-32x32.png": "images/favicon-32x32.png"
+  },
+  "options": {
+    "endpoint": "/data.json",
+    "template": [{"title":"Work","timeframes":{"daily":{"current":2,"previous":3},"weekly":{"current":17,"previous":17},"monthly":{"current":80,"previous":75}}}],
+    "probes": {
+      "/0/timeframes/daily/current":[4,5],
+      "/0/timeframes/daily/previous":[6,7],
+      "/0/timeframes/weekly/current":[19,21],
+      "/0/timeframes/weekly/previous":[23,25],
+      "/0/timeframes/monthly/current":[82,85],
+      "/0/timeframes/monthly/previous":[72,78]
+    }
+  },
+  "expectations": {
+    "Work current hours": "/0/timeframes/weekly/current",
+    "Work previous hours": "/0/timeframes/weekly/previous"
+  },
+  "patch": {
+    "path": "/src/main.js",
+    "before": "result.timeframes.weekly.current",
+    "after": "result.timeframes.weekly.previous"
+  }
+}
