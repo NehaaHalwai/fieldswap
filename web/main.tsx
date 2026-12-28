@@ -12,8 +12,9 @@ import { summarize, assess, type Finding, type Trial } from '../src/scan.ts'
 import { planProbes } from '../src/template.ts'
 import { makeProbes, type Data, type Scenario } from './model.ts'
 import type { Sample } from './fixture.ts'
-import { exportTest } from './export.ts'
+import { exportTest, publicRoot } from './export.ts'
 
+const published=new URL('./',location.href).href===publicRoot
 const repo='https://github.com/NehaaHalwai/fieldswap'
 const wait=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms))
 type Display = Finding & {label:string,currency:boolean}
@@ -129,7 +130,7 @@ function Playground({scenario}:{scenario:Scenario}){
     if(!confirmed[row.key])return
     const defaults={...current()!.initial}
     const samples=planProbes({baseline:defaults,probes:makeProbes(defaults)})
-    const code=exportTest(scenario,row.label,confirmed[row.key],samples.map(t=>t.input),row.currency)
+    const code=exportTest(scenario,row.label,confirmed[row.key],samples.map(t=>t.input),row.currency,published)
     const blob=URL.createObjectURL(new Blob([code],{type:'text/plain'}))
     const a=document.createElement('a')
     a.href=blob;a.download='fieldswap-'+scenario+'.spec.ts';a.click()
@@ -228,7 +229,7 @@ function Playground({scenario}:{scenario:Scenario}){
                     {assessment==='bug'?<p className="error" role="status"><AlertTriangle size={16}/>Bug confirmed. Expected {expected}, observed {field}.</p>:<p className="good">Matches your expected field.</p>}
                     <button id={'export'+id} className="outline" onClick={()=>download(row)}><Download size={15}/>Export Playwright test</button><p>Uses fresh sample numbers. Your edits stay here.</p>
                     <strong>Run the downloaded test</strong>
-                    <p>Save it in the FieldSwap project root. Keep npm run dev running on port 5173. In a second terminal run</p>
+                    <p>Save it in the FieldSwap project root. {published?'This test targets the live playground.':'Keep npm run dev running on port 5173.'} In a terminal run</p>
                     <pre>npx playwright install chromium{'\n'}npx playwright test fieldswap-{scenario}.spec.ts</pre>
                     <p>Tests use the original page by default. For the fixed page in PowerShell, set <code>$env:FIELDSWAP_VERSION='fixed'</code> and repeat the test command.</p>
                   </>}

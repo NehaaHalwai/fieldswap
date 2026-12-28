@@ -2,6 +2,12 @@
 
 Which API field does that number actually display? A checkout can show ₹999 even when **Pay now** reads the subtotal by mistake. FieldSwap moves one numeric field at a time and watches the page.
 
+## 30-second demo
+
+1. Open [FieldSwap on GitHub Pages](https://nehaahalwai.github.io/fieldswap/) and click **Scan**.
+2. **Pay now** follows **subtotal**. If it should show the order total, click **No**, select **total** and **Confirm**. The red row records your decision.
+3. Export the test, then switch on **Fixed version** and scan again. **Pay now** now follows **total**. Try the same experiment with **Available** in [Inventory](https://nehaahalwai.github.io/fieldswap/#inventory).
+
 ## Try it locally
 
 Use Node 24, npm and Google Chrome. From the repository root run
@@ -11,7 +17,9 @@ npm ci
 npm run dev
 ```
 
-Open [the playground](http://127.0.0.1:5173/). Choose **Checkout**, click **Scan** and look at the first row, **Pay now**. Answer **Yes** to accept the observed field in one click. If the amount should show the total, choose **No**, review the nine observations, select **total** and click **Confirm** if that is the intended binding. Switch on **Fixed version** and rescan. In **Inventory**, try **Available** against **available**. Edit a number or reset to start over.
+Open [the local playground](http://127.0.0.1:5173/) and follow the demo above.
+
+## Reading results and limits
 
 - **Followed** means the visible number matched a single field through both changes and the controls. Only your confirmation of a different expected field turns the row red and replaces Followed with Bug.
 - **Never moved** means constant during these probes. Other inputs could still affect it.
@@ -33,7 +41,7 @@ The CLI reports observations and blocked request groups. Intent confirmation and
 
 ## Run a downloaded test
 
-After confirming a field, click **Export Playwright test**. Save the download in the repository root. Keep the dev server running. The file needs only Playwright Test and a running sample page. In another terminal run
+After confirming a field, click **Export Playwright test**. Save the download in the repository root. Run `npm ci` first. Downloads from Pages target the public site automatically. For local downloads keep the dev server running. The file needs only Playwright Test and a running sample page. In another terminal run
 
 ```sh
 npx playwright install chromium
@@ -42,10 +50,22 @@ npx playwright test fieldswap-checkout.spec.ts
 
 The test and its error name the visible label, such as **Pay now**. The original checkout should fail for **Pay now → total**. Set `FIELDSWAP_VERSION=fixed` in the test terminal and repeat the same command. In PowerShell use `$env:FIELDSWAP_VERSION='fixed'`. For inventory substitute `fieldswap-inventory.spec.ts`. Override `FIELDSWAP_URL` with a playground root ending in a slash if needed. The version switch in the UI affects only that preview. Exports regenerate public synthetic probes and omit edits, browser state and local configuration.
 
+## What the tests found
+
+| Evidence | Result | Limitation |
+|---|---|---|
+| [Blind cases](docs/whole-page-review.md) | 14/15 on the first run | The warehouse case failed. Its post-fix rerun was a known case. |
+| [Independent results summary](docs/independent-app.md) | 0/4 direct fields initially, 11 unsure. After fixes, 4/4 on the same app. | Repeated elements and nested text defeated the first scanner. No manual timing winner. |
+| [Independent expense chart](docs/independent-expenses.md) | Four unsure, zero visible direct bindings to score | Hover-only amounts made direct accuracy inconclusive. |
+| [Dense synthetic scan](docs/model-log.md) | 40/40 found, 13 expected unsure, zero false followed or never moved | Controlled page only. A separate navigation timeout could not be reproduced. |
+| [Playground CI](https://github.com/NehaaHalwai/fieldswap/actions/runs/52276238108) | Both exported tests failed on their planted errors and passed unchanged on corrected pages | Two synthetic scenarios. |
+
+[PR #3](https://github.com/NehaaHalwai/fieldswap/pull/3) passed [engine CI](https://github.com/NehaaHalwai/fieldswap/actions/runs/52276237935). No external Codex review arrived before merge.
+
 ## Verification
 
 - `npm run test:all` runs type checks and the existing engine, browser and routing regressions.
 - `npm run build` followed by `npm run test:product` tests the production build on port 4173 with installed Chrome. It downloads both tests, requires the two specific failures and checks both fixes. It also tests the CLI against a temporary loopback server.
-- [Product CI](.github/workflows/product.yml) repeats this on PRs and weekly on the default branch. It has read-only repository permissions and no deploy step.
+- [Product CI](.github/workflows/product.yml) runs on PRs. The [health check](https://github.com/NehaaHalwai/fieldswap/actions/workflows/product.yml) also checks the signed-out live site every Monday at 05:17 UTC and on manual dispatch. Run `npm run test:product -- --live` to check Pages locally. It has read-only repository permissions and no deploy step.
 
-[Plan](docs/PLAN.md) · [Model log](docs/model-log.md) · [Original blind results](docs/whole-page-review.md) · [First app, including 0/4](docs/independent-app.md) · [Inconclusive second app](docs/independent-expenses.md)
+[Pages deployments](https://github.com/NehaaHalwai/fieldswap/actions/workflows/pages.yml) · [Plan](docs/PLAN.md) · [Model log](docs/model-log.md) · [Original blind results](docs/whole-page-review.md) · [First app, including 0/4](docs/independent-app.md) · [Inconclusive second app](docs/independent-expenses.md)
