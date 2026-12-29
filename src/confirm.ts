@@ -36,7 +36,7 @@ async function generate(key:string,field:string){
   return '// Run with Playwright Test and your synthetic FIELDSWAP_CONFIG.\n'+chunk.code
 }
 
-export async function confirmLocal(findings:Finding[],fields:string[],path?:string){
+export async function confirmLocal(findings:Finding[],fields:string[],identities:Map<string,string>,path?:string){
   const lines=createInterface({input:process.stdin,output:process.stdout})
   const answers=lines[Symbol.asyncIterator]()
   try{
@@ -54,7 +54,9 @@ export async function confirmLocal(findings:Finding[],fields:string[],path?:stri
       JSON.stringify(field),JSON.stringify(row.verdict.slice('followed '.length)))
     if(path){
       try{
-        await writeFile(path,await generate(row.key,field),{flag:'wx',mode:0o600})
+        const identity=identities.get(row.key)
+        if(!identity)throw Error('Missing target identity')
+        await writeFile(path,await generate(identity,field),{flag:'wx',mode:0o600})
         console.log('Playwright test exported. Set FIELDSWAP_CONFIG to your synthetic JSON file before running.')
       }catch(e){
         const code=(e as NodeJS.ErrnoException).code

@@ -14,7 +14,7 @@ export type ScanOptions = ProbeOptions & {
   onBlocked?: (event: Omit<Block,'count'> & {pathname:string}) => void
 }
 
-export async function scanLocal(browser: Browser, options: ScanOptions) {
+export async function scanLocal(browser: Browser, options: ScanOptions, identities?: Map<string,string>) {
   const url = new URL(options.url)
   if (url.protocol !== 'http:' || !['127.0.0.1','[::1]','localhost'].includes(url.hostname) ||
       url.username || url.password || url.hash) throw new Error('Expected an HTTP loopback page')
@@ -38,6 +38,7 @@ export async function scanLocal(browser: Browser, options: ScanOptions) {
     const key = JSON.stringify([target.href,method,type,reason])
     const existing = blocked.get(key)
     if (existing) {existing.count++; return}
+    if(!['GET','POST','PUT','DELETE','OPTIONS','HEAD','PATCH'].includes(method))method='OTHER'
     const summary = {target:'request-'+(blocked.size+1),method,type,reason}
     blocked.set(key,{...summary,count:1})
     options.onBlocked?.({...summary,pathname:target.pathname})
@@ -52,6 +53,7 @@ export async function scanLocal(browser: Browser, options: ScanOptions) {
       })
       const page = await context.newPage()
       let loaded = false
+      let documentError=0
       await context.route('**/*', async route => {
         const request = route.request()
         const target = new URL(request.url())
@@ -80,10 +82,21 @@ export async function scanLocal(browser: Browser, options: ScanOptions) {
         })
         if(!response)return
         if (response.status() >= 300 && response.status() < 400) return deny('redirect')
+        if(type==='document'&&!response.ok()){
+          documentError=response.status()
+          return route.fulfill({status:200,contentType:'text/html',body:'<body></body>'})
+        }
         return route.fulfill({response})
       })
-      trials.push(await observe(page,url.href,endpoint,input,false,body))
+      const trial=await observe(page,url.href,endpoint,input,false,body)
+      if(documentError)throw Error('Local page HTTP '+documentError)
+      trials.push(trial)
     } finally { await context.close() }
+  }
+  // Reuse the frozen observer's identity evidence across scans. Keep it in memory.
+  if(identities){
+    identities.clear()
+    for(const item of trials[0].frames[0]??[])identities.set(item.key,JSON.stringify([item.key,item.context]))
   }
   return {findings:summarize(trials),blocked:[...blocked.values()]}
 }

@@ -31,3 +31,5 @@ jobs:
         run: npm run rerun:warehouse
       - name: Dense page accuracy and timing
         run: npm run test:dense
+      - name: Verify runner and export safety regressions
+        run: npm run test:adversarial
