@@ -29,6 +29,7 @@ try {
     await route.continue()
   })
   await p.goto(root)
+  await p.getByText(/attached units such as 3hrs are unsupported/).waitFor()
   await p.getByText('Run locally').click()
   await p.getByLabel('Close').click()
   await p.getByLabel('total',{exact:true}).fill('10')

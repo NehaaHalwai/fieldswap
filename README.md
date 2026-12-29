@@ -1,5 +1,7 @@
 # FieldSwap
 
+[One-page judges’ guide](docs/JUDGES.md) · [Codex skill](.agents/skills/fieldswap/SKILL.md)
+
 Which API field does that number actually display? A checkout can show ₹999 even when **Pay now** reads the subtotal by mistake. FieldSwap moves one numeric field at a time and watches the page.
 
 ## 30-second demo
@@ -35,7 +37,7 @@ Open [the local playground](http://127.0.0.1:5173/) and follow the demo above.
 - **Never moved** means constant during these probes. Other inputs could still affect it.
 - **Unsure** means the evidence did not establish a reliable direct match. Shipping subtracts subtotal from total. Reserved subtracts available stock from stock on hand. Each depends on two fields.
 
-Only **directly visible numbers** are supported. Calculated, hover-only and ambiguous values are outside scope. Hidden figures may be absent. Calculations that happen to equal a field throughout the probes can fool the scanner. The experiment cannot prove how source code is written.
+Only **directly visible numbers** are supported. Numbers with attached units such as `3hrs` are unsupported. Calculated, hover-only and ambiguous values are outside scope. Hidden figures may be absent. Calculations that happen to equal a field throughout the probes can fool the scanner. The experiment cannot prove how source code is written.
 
 The playground fetches a bundled synthetic sample, then replays probe JSON through its renderer and samples the live DOM. The local runner instead opens a fresh browser context per trial and intercepts real GET requests. Both use the [same frozen engine](docs/frozen-engine.md) for discovery and verdicts. No AI service, account or upload is needed.
 
@@ -75,6 +77,7 @@ The test and its error name the visible label, such as **Pay now**. The original
 | [Blind cases](docs/whole-page-review.md) | 14/15 on the first run | The warehouse case failed. Its post-fix rerun was a known case. |
 | [Independent results summary](docs/independent-app.md) | 0/4 direct fields initially, 11 unsure. After fixes, 4/4 on the same app. | Repeated elements and nested text defeated the first scanner. No manual timing winner. |
 | [Independent expense chart](docs/independent-expenses.md) | Four unsure, zero visible direct bindings to score | Hover-only amounts made direct accuracy inconclusive. |
+| [Unseen time dashboard](docs/unseen-results.md) | 0/2 direct fields. Both were unsure on the original and planted pages. | Attached hours were unsupported. Confirmation was refused and no test was exported. |
 | [Dense synthetic scan](docs/model-log.md) | 40/40 found, 13 expected unsure, zero false followed or never moved | Controlled page only. A separate navigation timeout could not be reproduced. |
 | [Playground CI](https://github.com/NehaaHalwai/fieldswap/actions/runs/52276238108) | Both exported tests failed on their planted errors and passed unchanged on corrected pages | Two synthetic scenarios. |
 
