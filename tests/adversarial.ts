@@ -15,7 +15,7 @@ const app=createServer((req,res)=>{
   res.writeHead(mode==='error'?404:200,{'content-type':'text/html; charset=utf-8'})
   if(req.url?.startsWith('/fixture.html')){
     res.end(`<b aria-label="Pay now" ${mode==='hidden'?'hidden':''}></b>
-      <script>fetch('/api/checkout.json').then(r=>r.json()).then(d=>{
+      <script>fetch('/api/checkout.json',{method:'${mode==='post'?'POST':'GET'}'}).then(r=>r.json()).then(d=>{
         document.querySelector('b').textContent=${mode==='private'?"'privateTextMarker'":"'₹'+d.total"}
       })</script>`)
     return
@@ -74,6 +74,14 @@ try{
     assert.equal(replay.status,'failed')
     assert.match(replay.error.message,/identity/)
   })
+  for(const [variant,reason] of [['post',/expected a GET/i],['error',/fixture page/i]] as const){
+    await test('playground export refuses '+variant+' responses',async()=>{
+      mode=variant
+      const replay=await run('public.spec.ts')
+      assert.equal(replay.status,'failed')
+      assert.match(replay.error.message,reason)
+    })
+  }
   await test('a hidden playground target cannot pass',async()=>{
     mode='hidden'
     const replay=await run('public.spec.ts')
