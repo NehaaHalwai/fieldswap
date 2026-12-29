@@ -1,0 +1,32 @@
+# FieldSwap · Judge’s guide
+
+**Two fields say ₹999. Which one drives Pay now?** [Scan the live checkout](https://nehaahalwai.github.io/fieldswap/). Open **Pay now**, select **No → total → Confirm**, export the test, then scan **Fixed version**. For the [terminal demo](../README.md#first-local-scan-in-one-command), use Node 24 and Chrome, run `npm ci` once, then `npm run demo`. Enter **1**, **2**, **yes**.
+
+## Eight stages, eight ways to check the work
+
+| Stage | Evidence |
+|---|---|
+| Understand | [Developer pain and adjacent tools](research-round-3.md) explain why equal values conceal mistakes. |
+| Plan | [Acceptance criteria](PLAN.md) and [agent rules](../AGENTS.md) separate observed movement from intent. |
+| Build | [One classifier](../src/detect.ts) serves the [playground](../web/main.tsx) and [local runner](../src/local.ts). |
+| Test | [Blind cases](whole-page-review.md), [frozen revisions](frozen-engine.md) and [unseen protocol](unseen-protocol.md) preserve first attempts. |
+| Review | [False-verdict review](whole-page-review.md#local-review-of-false-verdicts) was local. PRs 1 and 3 requested Codex review. Neither received one before merge. |
+| Document | [Runner guide](local-runner.md) covers synthetic inputs, confirmation, privacy and export. |
+| Ship | [Pages workflow](../.github/workflows/pages.yml) and [deployment record](PLAN.md#lifecycle-evidence-map) link to signed-out evidence. |
+| Automate | [PR regressions](../.github/workflows/engine.yml) and [Monday health check](../.github/workflows/product.yml) exercise both test exports. [Manual run](PLAN.md#lifecycle-evidence-map) passed. |
+
+**Where Codex changed a decision.** The [early experiment](detection-experiment.md) falsely accepted a capped value and a late update. Codex widened the probes and sampling window. After the first independent failure it added [identity tests](../experiments/identity.ts) and used structure plus nearby labels instead of requiring IDs. Later, a fresh picker exposed the attached-unit limit. We published the failure and kept the engine frozen.
+
+**Model and effort.** The [session log](model-log.md) records `gpt-6.3-astra` at `low` throughout, including research and debugging. For the local export, reusing tested routing and checking the exact assertion made low effort a deliberate choice. Earlier rows often explain the task only. No model switch, higher-effort comparison or cost saving is claimed.
+
+## Validation ledger
+
+| Test | Outcome, including failures |
+|---|---|
+| [Development](detection-experiment.md) | 14/15 (currency), 15/17 (two false matches), then 17/17 after tuning. |
+| [Blind and synthetic](whole-page-review.md) | 14/15 targets, 12/13 cases. Warehouse scorer missed an escaped ID. Known reruns 1/1 and 15/15. Fixture error 0/21 → 21/21. Three routing failures → 6/6. Dense page 40/40, 13 unsure, zero false confident calls, hidden value omitted. |
+| [Results summary](independent-app.md) | 0/4, all 11 unsure. Missed planted Memory → Reaction. Five of eight identity groups failed → 8/8 passed. Known rerun 4/4 and planted error found. No human time or speedup evidence. |
+| [Expenses](independent-expenses.md) | 17 loads, 17 caught upstream errors, four unsure. Hover-only fields left zero direct bindings to score. |
+| [Time dashboard](unseen-results.md) | 15/15 loads, 30 console errors, 0/2. Attached units like `3hrs` are unsupported. Both planted rows remained unsure. No export or fix proof. |
+| [Product](../tests/product.ts) and [local runner](../tests/local-export.ts) | Checkout, inventory and local order specs failed as intended and passed unchanged on fixes. [Work log](model-log.md) records setup, fixture, keyboard and build failures, one unreproduced timeout, passing mobile and signed-out checks, clean Windows demo and ten diagnostics. |
+| [FieldSwap skill](../.agents/skills/fieldswap/SKILL.md) | One manual instruction trial on the bundle. Pay now followed subtotal. Simulated decline at the total prompt returned exit 2. No test or fix. |

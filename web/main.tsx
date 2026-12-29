@@ -258,7 +258,7 @@ function App(){
       <h1>Binding playground</h1>
       <p className="intro">Two equal numbers can hide a wrong binding. Change one API field at a time to see which moves.</p>
       <Playground key={scenario} scenario={scenario}/>
-      <aside><Info size={16}/>Scans directly visible numbers. Calculated, hover-only or ambiguous values aren’t supported.</aside>
+      <aside><Info size={16}/>Scans directly visible numbers. Numbers with attached units such as 3hrs are unsupported, as are calculated, hover-only or ambiguous values.</aside>
     </main>
     {guide&&<LocalGuide close={()=>setGuide(false)}/>}
   </>
