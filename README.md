@@ -90,3 +90,7 @@ The test and its error name the visible label, such as **Pay now**. The original
 - [Product CI](.github/workflows/product.yml) runs on PRs. The [health check](https://github.com/NehaaHalwai/fieldswap/actions/workflows/product.yml) also checks the signed-out live site every Monday at 05:17 UTC and on manual dispatch. Run `npm run test:product -- --live` to check Pages locally. It has read-only repository permissions and no deploy step.
 
 [Pages deployments](https://github.com/NehaaHalwai/fieldswap/actions/workflows/pages.yml) · [Plan](docs/PLAN.md) · [Model log](docs/model-log.md) · [Original blind results](docs/whole-page-review.md) · [First app, including 0/4](docs/independent-app.md) · [Inconclusive second app](docs/independent-expenses.md)
+
+## License
+
+[MIT](LICENSE) · Copyright 2026 NehaaHalwai. Third-party projects retain their own licenses.

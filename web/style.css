@@ -131,3 +131,4 @@ iframe{background:#131b28}
 .intent,.evidence{min-width:0;overflow-wrap:anywhere}
 .intent pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e16;padding:12px;font:12px/1.8 var(--mono);color:#8ce9db;border-radius:8px}
 @media(max-width:760px){.question{padding:0 14px 14px;gap:6px;font-size:12px}.question button{min-height:40px;min-width:44px}.tour{font-size:13px}}
+dialog{max-height:90dvh;overflow:auto;overflow-wrap:anywhere}dialog .command{margin-top:10px}dialog .command code{min-width:0}dialog .command button{flex-shrink:0}

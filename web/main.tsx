@@ -42,16 +42,29 @@ function Wires({active}:{active:boolean}){
 function LocalGuide({close}:{close:()=>void}) {
   const ref=useRef<HTMLDialogElement>(null)
   const [copied,setCopied]=useState('')
-  const command='npm run scan -- .fieldswap/config.json'
+  const demo='npm run demo'
+  const scan='npm run scan -- .fieldswap/config.json --confirm --export binding.spec.ts'
+  function command(value:string,name:string){
+    return <div className="command"><code>{value}</code>
+      <button aria-label={'Copy '+name} onClick={async()=>{
+        try{await navigator.clipboard.writeText(value);setCopied(value)}
+        catch{setCopied('Select the command to copy')}
+      }}>{copied===value?'Copied':<Copy size={16}/>}</button></div>
+  }
   useEffect(()=>{ref.current?.showModal()},[])
-  return <dialog ref={ref} onClose={close}>
-    <div className="flex justify-between items-center"><h2>Run on your own app</h2>
+  return <dialog ref={ref} onClose={close} aria-labelledby="local-title">
+    <div className="flex justify-between items-center"><h2 id="local-title">Run locally</h2>
       <button className="icon" aria-label="Close" onClick={close}><X size={18}/></button></div>
-    <p>Clone FieldSwap, run npm ci and start your app on localhost. You’ll need Node 24 and Chrome.</p>
-    <p>Copy examples/scan.json to .fieldswap/config.json. Set your page, API path, synthetic JSON and probe values.</p>
-    <div className="command"><code>{command}</code>
-      <button aria-label="Copy command" onClick={async()=>{try{await navigator.clipboard.writeText(command);setCopied('Copied')}catch{setCopied('Select the command to copy')}}}>{copied||<Copy size={16}/>}</button></div>
-    <p>GET only. Undeclared API calls stay blocked. Local app data never goes to this playground.</p>
+    <p>Install Node 24 and Chrome. Clone <a href={repo} target="_blank" rel="noreferrer">FieldSwap</a> and run <code>npm ci</code> once.</p>
+    <strong>Try the bundled demo</strong>
+    {command(demo,'demo command')}
+    <p>Enter <b>1</b> for Pay now, <b>2</b> for total, then <b>yes</b>. The same exported test fails on the broken page and passes on the fix.</p>
+    <strong>Check your own app</strong>
+    <p>Start your app on localhost. Copy <code>examples/scan.json</code> to <code>.fieldswap/config.json</code>. Set the page, GET path, synthetic JSON and probes.</p>
+    {command(scan,'scan and export command')}
+    {copied==='Select the command to copy'&&<p role="status">{copied}</p>}
+    <p>Select a followed value and its expected field. Type <b>yes</b> to confirm and export. Run <code>npx playwright install chromium</code> once, then <code>npx playwright test binding.spec.ts</code>.</p>
+    <p>GET only. Undeclared API calls stay blocked. Local data stays on your machine.</p>
     <a href={repo+'/blob/main/docs/local-runner.md'} target="_blank" rel="noreferrer">Read runner guide <ExternalLink size={14}/></a>
   </dialog>
 }
@@ -130,7 +143,9 @@ function Playground({scenario}:{scenario:Scenario}){
     if(!confirmed[row.key])return
     const defaults={...current()!.initial}
     const samples=planProbes({baseline:defaults,probes:makeProbes(defaults)})
-    const code=exportTest(scenario,row.label,confirmed[row.key],samples.map(t=>t.input),row.currency,published)
+    let code:string
+    try{code=exportTest(scenario,row.label,confirmed[row.key],samples.map(t=>t.input),row.currency,published)}
+    catch{setError('Unexpected sample data. Reload the playground before exporting.');return}
     const blob=URL.createObjectURL(new Blob([code],{type:'text/plain'}))
     const a=document.createElement('a')
     a.href=blob;a.download='fieldswap-'+scenario+'.spec.ts';a.click()
