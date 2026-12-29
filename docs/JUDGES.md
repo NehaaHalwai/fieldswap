@@ -1,6 +1,6 @@
 # FieldSwap · Judge’s guide
 
-**Two fields say ₹999. Which one drives Pay now?** [Scan the live checkout](https://nehaahalwai.github.io/fieldswap/). Open **Pay now**, select **No → total → Confirm**, export the test, then scan **Fixed version**. For the [terminal demo](../README.md#first-local-scan-in-one-command), use Node 24 and Chrome, run `npm ci` once, then `npm run demo`. Enter **1**, **2**, **yes**.
+**Two fields say ₹999. Which one drives Pay now?** [Open the live checkout](https://nehaahalwai.github.io/fieldswap/). **Press Scan first.** Open **Pay now**, select **No → total → Confirm**, export the test, then scan **Fixed version**. For the [terminal demo](../README.md#first-local-scan-in-one-command), use Node 24 and Chrome, run `npm ci` once, then `npm run demo`. Enter **1**, **2**, **yes**.
 
 ## Eight stages, eight ways to check the work
 
@@ -10,10 +10,10 @@
 | Plan | [Acceptance criteria](PLAN.md) and [agent rules](../AGENTS.md) separate observed movement from intent. |
 | Build | [One classifier](../src/detect.ts) serves the [playground](../web/main.tsx) and [local runner](../src/local.ts). |
 | Test | [Blind cases](whole-page-review.md), [frozen revisions](frozen-engine.md) and [unseen protocol](unseen-protocol.md) preserve first attempts. |
-| Review | [False-verdict review](whole-page-review.md#local-review-of-false-verdicts) was local. PRs 1 and 3 requested Codex review. Neither received one before merge. |
+| Review | [Runner and export findings](runner-review.md). [False-verdict review](whole-page-review.md#local-review-of-false-verdicts) was local. [PR 1](https://github.com/NehaaHalwai/fieldswap/pull/1) and [PR 3](https://github.com/NehaaHalwai/fieldswap/pull/3) requested Codex review. Neither received one before merge. |
 | Document | [Runner guide](local-runner.md) covers synthetic inputs, confirmation, privacy and export. |
-| Ship | [Pages workflow](../.github/workflows/pages.yml) and [deployment record](PLAN.md#lifecycle-evidence-map) link to signed-out evidence. |
-| Automate | [PR regressions](../.github/workflows/engine.yml) and [Monday health check](../.github/workflows/product.yml) exercise both test exports. [Manual run](PLAN.md#lifecycle-evidence-map) passed. |
+| Ship | [Pages workflow](../.github/workflows/pages.yml) and [deployment record](https://github.com/NehaaHalwai/fieldswap/actions/runs/52531063388) link to signed-out evidence. |
+| Automate | [PR regressions](../.github/workflows/engine.yml) and [Monday health check](../.github/workflows/product.yml) exercise both test exports. [Manual run](https://github.com/NehaaHalwai/fieldswap/actions/runs/52277659715) passed. |
 
 **Where Codex changed a decision.** The [early experiment](detection-experiment.md) falsely accepted a capped value and a late update. Codex widened the probes and sampling window. After the first independent failure it added [identity tests](../experiments/identity.ts) and used structure plus nearby labels instead of requiring IDs. Later, a fresh picker exposed the attached-unit limit. We published the failure and kept the engine frozen.
 
@@ -28,5 +28,5 @@
 | [Results summary](independent-app.md) | 0/4, all 11 unsure. Missed planted Memory → Reaction. Five of eight identity groups failed → 8/8 passed. Known rerun 4/4 and planted error found. No human time or speedup evidence. |
 | [Expenses](independent-expenses.md) | 17 loads, 17 caught upstream errors, four unsure. Hover-only fields left zero direct bindings to score. |
 | [Time dashboard](unseen-results.md) | 15/15 loads, 30 console errors, 0/2. Attached units like `3hrs` are unsupported. Both planted rows remained unsure. No export or fix proof. |
-| [Product](../tests/product.ts) and [local runner](../tests/local-export.ts) | Checkout, inventory and local order specs failed as intended and passed unchanged on fixes. [Work log](model-log.md) records setup, fixture, keyboard and build failures, one unreproduced timeout, passing mobile and signed-out checks, clean Windows demo and ten diagnostics. |
-| [FieldSwap skill](../.agents/skills/fieldswap/SKILL.md) | One manual instruction trial on the bundle. Pay now followed subtotal. Simulated decline at the total prompt returned exit 2. No test or fix. |
+| [Product and runner CI](https://github.com/NehaaHalwai/fieldswap/actions/runs/52530545015) | Checkout, inventory and local order specs failed as intended and passed unchanged on fixes. [Work log](model-log.md) records setup, fixture, keyboard and build failures, one unreproduced timeout, passing mobile and signed-out checks, clean Windows demo and ten diagnostics. |
+| [FieldSwap skill](../.agents/skills/fieldswap/SKILL.md) | Initial decline exited 2 without export. [Confirmed repair](runner-review.md#fieldswap-skill-trial) on a disposable copy went from one binding failure to a pass with the same spec. |

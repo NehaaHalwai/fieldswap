@@ -12,7 +12,7 @@ npm run scan -- .fieldswap/config.json --confirm --export binding.spec.ts
 
 Choose a followed row and then an expected field by number. For nested templates the field list uses JSON pointers. Type `yes` only if the selection is correct. The CLI reports Match or Mismatch with both fields. A mismatch is a completed scan. The generated Playwright assertion supplies the failing exit code for CI. An invalid selection, an unsure or constant row, or declining confirmation produces no test and exits with code 2. Existing files are never overwritten. The output directory must exist.
 
-The spec bundles the scanner and its GET restrictions. It imports only Node built-ins and `@playwright/test`. It reads the same synthetic JSON file at runtime, so no local URL, response body, field name, selector, credentials or browser state needs to travel in the export. Salted fingerprints match the selector and expected field. They are not encryption and guessable names can be inferred. Keep tests private for sensitive projects. Use a clean Playwright project with no additional tracing, private storage or custom reporters.
+The spec bundles the scanner and its GET restrictions. It imports only Node built-ins and `@playwright/test`. It reads the same synthetic JSON file at runtime, so no local URL, response body, field name, selector, credentials or browser state needs to travel in the export. Salted fingerprints match the selector, observed identity context and expected field. Regenerate older exports to pick up the [review fixes](runner-review.md). They are not encryption and guessable names can be inferred. Keep tests private for sensitive projects. Use a clean Playwright project with no additional tracing, private storage or custom reporters.
 
 Run from the project root with the app running. Install Playwright Test if copying the spec to another project. The default config path is `.fieldswap/config.json` relative to the working directory. Override it with `FIELDSWAP_CONFIG` when using another path. Asset directories are relative to the JSON file.
 
@@ -22,7 +22,7 @@ npx playwright install chromium
 npx playwright test binding.spec.ts
 ```
 
-Correct the app and run the same test again. A missing field, missing target or inconclusive scan fails separately from a confirmed wrong binding. Reconfirm after changes to selectors or field names. Reusing a selector for a different display can change what the test checks. Run `npm run test:local-export` to reproduce the two-endpoint order example, including blocked requests and an unchanged spec on both versions.
+Correct the app and run the same test again. A missing field, missing target or inconclusive scan fails separately from a confirmed wrong binding. Reconfirm after changes to selectors or field names. A different display that reuses both the selector and its observed context can still be mistaken for the original. Run `npm run test:local-export` to reproduce the two-endpoint order example, including blocked requests and an unchanged spec on both versions.
 
 ## Example
 
@@ -71,7 +71,7 @@ try {
 
 The only live requests permitted by the Playwright HTTP route are the initial page GET and explicitly listed same-origin script, stylesheet, font or image GETs. Use exact URLs including queries, relative to the page. Each URL can have only one role. The primary endpoint and other fixture GETs are fulfilled locally as JSON. Declare each query variant separately. Responses have fixed status 200. Use synthetic content only.
 
-Other intercepted requests are denied. The blocked list groups by destination, method, resource type and reason. Each entry contains a scan-local target label, method, type, reason and count. Reasons are method, origin, unlisted, redirect or websocket. No destination URLs, queries, cookies, headers or bodies appear in this list. To locate a missing resource, supply an optional onBlocked callback. It receives one event per group including a query-free pathname. Pathnames themselves may be private. Keep callback data and findings in memory and out of logs or exports.
+Other intercepted requests are denied. The blocked list groups by destination, method, resource type and reason. Each entry contains a scan-local target label, method, type, reason and count. Unrecognized HTTP methods appear as OTHER. Reasons are method, origin, unlisted, redirect or websocket. No destination URLs, queries, cookies, headers or bodies appear in this list. To locate a missing resource, supply an optional onBlocked callback. It receives one event per group including a query-free pathname. Pathnames themselves may be private. Keep callback data and findings in memory and out of logs or exports.
 
 Supported page origins are HTTP localhost, 127.0.0.1 and [::1]. No cross-origin API mocks, authentication, redirects, live API passthrough, GraphQL POST, other writes, streaming, service workers or WebSockets. Playwright routing is not a security sandbox. Browser-internal requests outside its routing layer cannot be counted. Top-level navigation failures reject the scan. No remote URLs should be submitted for inspection.
 
