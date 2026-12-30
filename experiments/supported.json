@@ -1,0 +1,55 @@
+{
+  "revision": "a004a66c0d09a0a9121f7f81b6eedf1fb946a4de",
+  "page": "/",
+  "files": {
+    "/": "index.html",
+    "/css/normalize.css": "css/normalize.css",
+    "/css/style.css": "css/style.css",
+    "/js/main.js": "js/main.js",
+    "/assets/images/favicon-32x32.png": "assets/images/favicon-32x32.png",
+    "/assets/images/image-waffle-desktop.jpg": "assets/images/image-waffle-desktop.jpg",
+    "/assets/images/image-creme-brulee-desktop.jpg": "assets/images/image-creme-brulee-desktop.jpg"
+  },
+  "options": {
+    "endpoint": "/json/data.json",
+    "template": [
+      {
+        "name": "Maple Waffle",
+        "category": "Waffle",
+        "image": {
+          "desktop": "./assets/images/image-waffle-desktop.jpg"
+        },
+        "price": 7
+      },
+      {
+        "name": "Citrus Cream",
+        "category": "Cream",
+        "image": {
+          "desktop": "./assets/images/image-creme-brulee-desktop.jpg"
+        },
+        "price": 7
+      }
+    ],
+    "probes": {
+      "/0/price": [
+        11,
+        13
+      ],
+      "/1/price": [
+        17,
+        19
+      ]
+    }
+  },
+  "targets": {
+    "body > main:nth-of-type(1) > div:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(1) > article:nth-of-type(1) > div:nth-of-type(3)": "/0/price",
+    "body > main:nth-of-type(1) > div:nth-of-type(1) > section:nth-of-type(1) > div:nth-of-type(1) > article:nth-of-type(2) > div:nth-of-type(3)": "/1/price"
+  },
+  "patch": {
+    "path": "/js/main.js",
+    "before": "item.price.toFixed(2)",
+    "after": "(item === data[0] ? data[1].price : item.price).toFixed(2)",
+    "row": 1,
+    "field": 1
+  }
+}

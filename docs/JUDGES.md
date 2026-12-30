@@ -17,7 +17,7 @@
 
 **Where Codex changed a decision.** The [early experiment](detection-experiment.md) falsely accepted a capped value and a late update. Codex widened the probes and sampling window. After the first independent failure it added [identity tests](../experiments/identity.ts) and used structure plus nearby labels instead of requiring IDs. Later, a fresh picker exposed the attached-unit limit. We published the failure and kept the engine frozen.
 
-**Model and effort.** The [session log](model-log.md) records `gpt-6.3-astra` at `low` throughout, including research and debugging. For the local export, reusing tested routing and checking the exact assertion made low effort a deliberate choice. Earlier rows often explain the task only. No model switch, higher-effort comparison or cost saving is claimed.
+**Model and effort.** The [log](model-log.md) records `gpt-6.3-astra` at `low` through PR #9, including the review that requested High. The local export reused tested routing and relied on executable checks. The [next holdout](supported-protocol.md) used `medium` to cross-check eligibility, source mapping and whether the test failed for the right reason. No cost or performance comparison is claimed.
 
 ## Validation ledger
 
@@ -28,5 +28,7 @@
 | [Results summary](independent-app.md) | 0/4, all 11 unsure. Missed planted Memory → Reaction. Five of eight identity groups failed → 8/8 passed. Known rerun 4/4 and planted error found. No human time or speedup evidence. |
 | [Expenses](independent-expenses.md) | 17 loads, 17 caught upstream errors, four unsure. Hover-only fields left zero direct bindings to score. |
 | [Time dashboard](unseen-results.md) | 15/15 loads, 30 console errors, 0/2. Attached units like `3hrs` are unsupported. Both planted rows remained unsure. No export or fix proof. |
+| [Supported product list](supported-results.md) | First scan 2/2 prices, seven loads, 14 console errors. Extra cart count unsure, year never moved. Planted first price followed the second. Automated confirmation produced a binding failure, then an unchanged pass on restoration. |
 | [Product and runner CI](https://github.com/NehaaHalwai/fieldswap/actions/runs/52530545015) | Checkout, inventory and local order specs failed as intended and passed unchanged on fixes. [Work log](model-log.md) records setup, fixture, keyboard and build failures, one unreproduced timeout, passing mobile and signed-out checks, clean Windows demo and ten diagnostics. |
-| [FieldSwap skill](../.agents/skills/fieldswap/SKILL.md) | Initial decline exited 2 without export. [Confirmed repair](runner-review.md#fieldswap-skill-trial) on a disposable copy went from one binding failure to a pass with the same spec. |
+| [PR #9 review](https://github.com/NehaaHalwai/fieldswap/pull/9) | [Eight test-first fixes](runner-review.md) cover error pages, POST, hidden or relabelled targets and data exposure. [Engine CI](https://github.com/NehaaHalwai/fieldswap/actions/runs/52564601295) and [product CI](https://github.com/NehaaHalwai/fieldswap/actions/runs/52564601261) passed. |
+| [FieldSwap skill](../.agents/skills/fieldswap/SKILL.md) | Manual skill trial declined confirmation and exited 2. In [PR #9’s repair](runner-review.md#fieldswap-skill-trial), the developer confirmed total. Changing subtotal to total only in a disposable copy took the identical spec from a binding failure to a pass (8.1 s). |
