@@ -1,5 +1,11 @@
 # FieldSwap
 
+[Open the live playground](https://nehaahalwai.github.io/fieldswap/) | [All results, including failures](docs/JUDGES.md#validation-ledger)
+
+**Local demo** — With Node 24 and Chrome, run `npm ci` once, then `npm run demo`. Enter **1**, **2**, **yes**.
+
+**Unseen app** — [2/2 direct prices](docs/supported-results.md) on the first scan with synthetic data. The exported test failed on a planted wrong binding and passed unchanged when the original code was restored.
+
 [One-page judges’ guide](docs/JUDGES.md) · [Codex skill](.agents/skills/fieldswap/SKILL.md)
 
 Which API field does that number actually display? A checkout can show ₹999 even when **Pay now** reads the subtotal by mistake. FieldSwap moves one numeric field at a time and watches the page.

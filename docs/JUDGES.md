@@ -1,6 +1,12 @@
 # FieldSwap · Judge’s guide
 
-**Two fields say ₹999. Which one drives Pay now?** [Open the live checkout](https://nehaahalwai.github.io/fieldswap/). **Press Scan first.** Open **Pay now**, select **No → total → Confirm**, export the test, then scan **Fixed version**. For the [terminal demo](../README.md#first-local-scan-in-one-command), use Node 24 and Chrome, run `npm ci` once, then `npm run demo`. Enter **1**, **2**, **yes**.
+[Open the live playground](https://nehaahalwai.github.io/fieldswap/) | [All results, including failures](#validation-ledger)
+
+**Local demo** — With Node 24 and Chrome, run `npm ci` once, then `npm run demo`. Enter **1**, **2**, **yes**.
+
+**Unseen app** — [2/2 direct prices](supported-results.md) on the first scan with synthetic data. The exported test failed on a planted wrong binding and passed unchanged when the original code was restored.
+
+**Two fields say ₹999. Which one drives Pay now?** **Press Scan first.** Open **Pay now**, select **No → total → Confirm**, export the test, then scan **Fixed version**.
 
 ## Eight stages, eight ways to check the work
 
